@@ -1,94 +1,117 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('My Parking Listings') }}
-            </h2>
-            <a href="{{ route('parking.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                + Add New Parking
-            </a>
+@extends('layouts.carbook')
+@section('title', 'My Parking Listings')
+
+@section('content')
+<section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ asset('carbook/images/bg_3.jpg') }}'); height: 250px;" data-stellar-background-ratio="0.5">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start" style="height: 250px;">
+      <div class="col-md-9 ftco-animate pb-5">
+          <p class="breadcrumbs"><span class="mr-2"><a href="{{ route('welcome') }}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span class="mr-2"><a href="{{ route('provider.index') }}">Provider <i class="ion-ios-arrow-forward"></i></a></span> <span>My Parking Listings <i class="ion-ios-arrow-forward"></i></span></p>
+        <h1 class="mb-3 bread">My Parking Listings</h1>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ftco-section bg-light">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h3>Manage Your Parking Spaces</h3>
+            </div>
+            <div class="col-md-6 text-right">
+                <a href="{{ route('parking.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus-circle mr-2"></i>Add New Parking
+                </a>
+            </div>
         </div>
-    </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
-                    {{ session('success') }}
-                </div>
-            @endif
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        @endif
 
-            @if (session('error'))
-                <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-                    {{ session('error') }}
-                </div>
-            @endif
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    @if($parkingListings->count() > 0)
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            @foreach($parkingListings as $parking)
-                                <div class="border rounded-lg overflow-hidden shadow hover:shadow-lg transition">
-                                    @if($parking->photo_path)
-                                        <img src="{{ asset('storage/' . $parking->photo_path) }}" alt="{{ $parking->title }}" class="w-full h-48 object-cover">
-                                    @else
-                                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
-                                            <span class="text-gray-400">No Image</span>
-                                        </div>
-                                    @endif
-                                    
-                                    <div class="p-4">
-                                        <div class="flex justify-between items-start mb-2">
-                                            <h3 class="text-lg font-semibold">{{ $parking->title }}</h3>
-                                            <span class="px-2 py-1 text-xs rounded {{ $parking->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
-                                                {{ ucfirst($parking->status) }}
-                                            </span>
-                                        </div>
-                                        
-                                        <p class="text-sm text-gray-600 mb-2">
-                                            <i class="fas fa-map-marker-alt"></i> {{ Str::limit($parking->full_address, 50) }}
-                                        </p>
-                                        
-                                        <p class="text-sm text-gray-500 mb-4">
-                                            {{ $parking->requests_count }} booking(s)
-                                        </p>
-                                        
-                                        <div class="flex gap-2">
-                                            <a href="{{ route('parking.show', $parking) }}" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-center py-2 px-3 rounded text-sm">
-                                                View
-                                            </a>
-                                            <a href="{{ route('parking.edit', $parking) }}" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white text-center py-2 px-3 rounded text-sm">
-                                                Edit
-                                            </a>
-                                            <a href="{{ route('parking.availability', $parking) }}" class="flex-1 bg-green-500 hover:bg-green-600 text-white text-center py-2 px-3 rounded text-sm">
-                                                Availability
-                                            </a>
-                                        </div>
+        <div class="row">
+            @if($parkingListings->count() > 0)
+                @foreach($parkingListings as $parking)
+                    <div class="col-md-4 ftco-animate">
+                        <div class="car-wrap rounded ftco-animate">
+                            @if($parking->photo_path)
+                                <div class="img rounded d-flex align-items-end" style="background-image: url({{ asset('storage/' . $parking->photo_path) }}); height: 250px;">
+                                    <div class="price-wrap d-flex">
+                                        <span class="badge {{ $parking->status === 'active' ? 'badge-success' : 'badge-secondary' }}">
+                                            {{ ucfirst($parking->status) }}
+                                        </span>
                                     </div>
                                 </div>
-                            @endforeach
+                            @else
+                                <div class="img rounded d-flex align-items-end" style="background-image: url({{ asset('carbook/images/car-1.jpg') }}); height: 250px;">
+                                    <div class="price-wrap d-flex">
+                                        <span class="badge {{ $parking->status === 'active' ? 'badge-success' : 'badge-secondary' }}">
+                                            {{ ucfirst($parking->status) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endif
+                            
+                            <div class="text">
+                                <h2 class="mb-0"><a href="{{ route('parking.show', $parking) }}">{{ $parking->title }}</a></h2>
+                                <div class="d-flex mb-2">
+                                    <span class="cat"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($parking->full_address, 30) }}</span>
+                                </div>
+                                <p class="d-flex mb-0 text-muted">
+                                    <small><i class="fas fa-bell"></i> {{ $parking->requests_count }} booking(s)</small>
+                                </p>
+                                <p class="d-flex mb-0 d-block mt-3">
+                                    <a href="{{ route('parking.show', $parking) }}" class="btn btn-primary py-2 mr-1" style="flex: 1;">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{{ route('parking.edit', $parking) }}" class="btn btn-warning py-2 mr-1" style="flex: 1;">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="{{ route('parking.availability', $parking) }}" class="btn btn-success py-2" style="flex: 1;">
+                                        <i class="fas fa-calendar"></i> Availability
+                                    </a>
+                                </p>
+                            </div>
                         </div>
+                    </div>
+                @endforeach
 
-                        <div class="mt-6">
-                            {{ $parkingListings->links() }}
-                        </div>
-                    @else
-                        <div class="text-center py-12">
-                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
-                            </svg>
-                            <h3 class="mt-2 text-sm font-medium text-gray-900">No parking listings</h3>
-                            <p class="mt-1 text-sm text-gray-500">Get started by creating a new parking listing.</p>
-                            <div class="mt-6">
-                                <a href="{{ route('parking.create') }}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
-                                    + Add New Parking
+                <div class="col-md-12 text-center mt-5">
+                    {{ $parkingListings->links() }}
+                </div>
+            @else
+                <div class="col-md-12">
+                    <div class="card text-center py-5">
+                        <div class="card-body">
+                            <i class="fas fa-parking fa-5x text-muted mb-4"></i>
+                            <h3 class="mt-2">No parking listings</h3>
+                            <p class="text-muted">Get started by creating a new parking listing.</p>
+                            <div class="mt-4">
+                                <a href="{{ route('parking.create') }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-plus-circle mr-2"></i>Add New Parking
                                 </a>
                             </div>
                         </div>
-                    @endif
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
-</x-app-layout>
+</section>
+@endsection

@@ -22,6 +22,12 @@ class CheckRole
         $userRole = $request->user()->role?->name;
 
         if (!in_array($userRole, $roles)) {
+            // If user doesn't have provider role and is trying to access provider routes
+            if (in_array('provider', $roles) && !$request->user()->provider) {
+                return redirect()->route('provider.create')
+                    ->with('error', 'You need to register as a provider first to access this feature.');
+            }
+            
             abort(403, 'Unauthorized access.');
         }
 

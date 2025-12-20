@@ -1,130 +1,152 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Manage Availability - {{ $parking->title }}
-            </h2>
-            <a href="{{ route('parking.show', $parking) }}" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded">
-                Back to Parking
-            </a>
+@extends('layouts.carbook')
+@section('title', 'Manage Availability - ' . $parking->title)
+
+@section('content')
+<section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ asset('carbook/images/bg_3.jpg') }}'); height: 250px;" data-stellar-background-ratio="0.5">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start" style="height: 250px;">
+      <div class="col-md-9 ftco-animate pb-5">
+          <p class="breadcrumbs"><span class="mr-2"><a href="{{ route('welcome') }}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span class="mr-2"><a href="{{ route('parking.index') }}">My Parking <i class="ion-ios-arrow-forward"></i></a></span> <span>Availability <i class="ion-ios-arrow-forward"></i></span></p>
+        <h1 class="mb-3 bread">Manage Availability</h1>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ftco-section">
+    <div class="container">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        @endif
+
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <a href="{{ route('parking.show', $parking) }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Parking
+                </a>
+            </div>
         </div>
-    </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Add Availability Form -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold mb-4">Add Availability Slot</h3>
-                        
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-plus-circle mr-2"></i>Add Availability</h5>
+                    </div>
+                    <div class="card-body">
                         <form method="POST" action="{{ route('parking.availability.store', $parking) }}">
                             @csrf
 
-                            <div class="mb-4">
-                                <label for="date" class="block text-sm font-medium text-gray-700">Date *</label>
-                                <input type="date" name="date" id="date" value="{{ old('date', now()->format('Y-m-d')) }}" 
-                                    min="{{ now()->format('Y-m-d') }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <div class="form-group">
+                                <label for="date">Date *</label>
+                                <input type="date" name="date" id="date" value="{{ old('date') }}" required class="form-control">
                                 @error('date')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    <small class="text-danger">{{ $message }}</small>
                                 @enderror
                             </div>
 
-                            <div class="mb-4">
-                                <label for="start_time" class="block text-sm font-medium text-gray-700">Start Time *</label>
-                                <input type="time" name="start_time" id="start_time" value="{{ old('start_time', '08:00') }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <div class="form-group">
+                                <label for="start_time">Start Time *</label>
+                                <input type="time" name="start_time" id="start_time" value="{{ old('start_time') }}" required class="form-control">
                                 @error('start_time')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    <small class="text-danger">{{ $message }}</small>
                                 @enderror
                             </div>
 
-                            <div class="mb-4">
-                                <label for="end_time" class="block text-sm font-medium text-gray-700">End Time *</label>
-                                <input type="time" name="end_time" id="end_time" value="{{ old('end_time', '18:00') }}" required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <div class="form-group">
+                                <label for="end_time">End Time *</label>
+                                <input type="time" name="end_time" id="end_time" value="{{ old('end_time') }}" required class="form-control">
                                 @error('end_time')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                    <small class="text-danger">{{ $message }}</small>
                                 @enderror
                             </div>
 
-                            <button type="submit" class="w-full bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                                Add Slot
+                            <div class="form-group">
+                                <label for="is_available">Status *</label>
+                                <select name="is_available" id="is_available" required class="form-control">
+                                    <option value="1" {{ old('is_available') == '1' ? 'selected' : '' }}>Available</option>
+                                    <option value="0" {{ old('is_available') == '0' ? 'selected' : '' }}>Blocked</option>
+                                </select>
+                                <small class="form-text text-muted">Mark as "Blocked" to prevent bookings for this time slot.</small>
+                                @error('is_available')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-plus mr-2"></i>Add Availability
                             </button>
                         </form>
-
-                        <div class="mt-6 p-4 bg-blue-50 rounded text-sm">
-                            <p class="font-semibold text-blue-800 mb-2">💡 Quick Tips:</p>
-                            <ul class="text-blue-700 space-y-1 text-xs">
-                                <li>• Set multiple slots for different times</li>
-                                <li>• End time must be after start time</li>
-                                <li>• Overlapping slots will be rejected</li>
-                                <li>• You can add slots for future dates</li>
-                            </ul>
-                        </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Calendar View -->
-                <div class="lg:col-span-2 bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold mb-4">Availability Calendar</h3>
-                        
-                        @if($availability->count() > 0)
-                            <div class="space-y-6">
-                                @foreach($availability as $date => $slots)
-                                    <div class="border rounded-lg p-4">
-                                        <h4 class="font-semibold text-lg mb-3 text-blue-600">
-                                            {{ \Carbon\Carbon::parse($date)->format('l, F d, Y') }}
-                                        </h4>
-                                        
-                                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                                            @foreach($slots as $slot)
-                                                <div class="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded">
-                                                    <div>
-                                                        <div class="text-sm font-medium text-green-800">
-                                                            {{ \Carbon\Carbon::parse($slot->start_time)->format('g:i A') }}
-                                                        </div>
-                                                        <div class="text-xs text-green-600">
-                                                            to {{ \Carbon\Carbon::parse($slot->end_time)->format('g:i A') }}
-                                                        </div>
-                                                    </div>
-                                                    <form method="POST" action="{{ route('parking.availability.delete', [$parking, $slot]) }}" class="inline">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-calendar-alt mr-2"></i>Current Availability Slots</h5>
+                    </div>
+                    <div class="card-body">
+                        @if($availabilities->count() > 0)
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Start Time</th>
+                                            <th>End Time</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($availabilities as $availability)
+                                            <tr>
+                                                <td>{{ $availability->date->format('M d, Y') }}</td>
+                                                <td>{{ $availability->start_time->format('g:i A') }}</td>
+                                                <td>{{ $availability->end_time->format('g:i A') }}</td>
+                                                <td>
+                                                    <span class="badge {{ $availability->is_available ? 'badge-success' : 'badge-secondary' }}">
+                                                        {{ $availability->is_available ? 'Available' : 'Blocked' }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <form method="POST" action="{{ route('parking.availability.delete', [$parking, $availability]) }}" class="d-inline">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" onclick="return confirm('Delete this availability slot?')" 
-                                                            class="text-red-600 hover:text-red-800">
-                                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                                            </svg>
+                                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this availability slot?')">
+                                                            <i class="fas fa-trash"></i>
                                                         </button>
                                                     </form>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endforeach
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-3">
+                                {{ $availabilities->links() }}
                             </div>
                         @else
-                            <div class="text-center py-12">
-                                <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                <h3 class="mt-2 text-sm font-medium text-gray-900">No availability slots</h3>
-                                <p class="mt-1 text-sm text-gray-500">Get started by adding your first availability slot.</p>
+                            <div class="text-center py-4">
+                                <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                                <p class="text-muted">No availability slots set yet. Add your first availability slot using the form.</p>
                             </div>
                         @endif
                     </div>
@@ -132,4 +154,5 @@
             </div>
         </div>
     </div>
-</x-app-layout>
+</section>
+@endsection

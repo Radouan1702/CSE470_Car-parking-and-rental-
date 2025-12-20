@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreParkingListingRequest;
 use App\Models\ParkingAvailability;
 use App\Models\ParkingListing;
 use App\Models\ParkingPricing;
 use App\Models\ParkingRequest;
+use App\Notifications\BookingAccepted;
+use App\Notifications\BookingRejected;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +17,31 @@ use Illuminate\View\View;
 
 class ParkingController extends Controller
 {
+    /**
+     * Browse available parking for public users.
+     */
+    public function browse(Request $request): View
+    {
+        $query = ParkingListing::where('status', 'active')
+            ->with(['pricing', 'provider.user']);
+
+        // Filter by location
+        if ($request->filled('location')) {
+            $query->where('full_address', 'like', '%' . $request->location . '%');
+        }
+
+        // Filter by car type (check if pricing exists for that car type)
+        if ($request->filled('car_type')) {
+            $query->whereHas('pricing', function($q) use ($request) {
+                $q->where('car_type', $request->car_type);
+            });
+        }
+
+        $parkingListings = $query->paginate(9);
+
+        return view('parking.browse', compact('parkingListings'));
+    }
+
     /**
      * Display a listing of parking spaces for the provider.
      */
@@ -107,20 +135,19 @@ class ParkingController extends Controller
     }
 
     /**
-     * Display the specified parking listing.
+     * Display the specified parking listing (public view).
      */
     public function show(ParkingListing $parking): View
     {
-        $provider = Auth::user()->provider;
-        
-        // Check ownership
-        if ($parking->provider_id !== $provider->id) {
-            abort(403, 'Unauthorized access.');
-        }
+        // Load relationships needed for public view
+        $parking->load(['pricing', 'provider.user']);
 
-        $parking->load(['pricing', 'availability', 'requests.user']);
+        // Check if authenticated user is the owner (for additional features)
+        $isOwner = Auth::check() && 
+                   Auth::user()->provider && 
+                   $parking->provider_id === Auth::user()->provider->id;
 
-        return view('parking.show', compact('parking'));
+        return view('parking.show', compact('parking', 'isOwner'));
     }
 
     /**
@@ -314,6 +341,28 @@ class ParkingController extends Controller
     }
 
     /**
+     * Show all parking requests for the provider (across all their listings).
+     */
+    public function allRequests(): View
+    {
+        $provider = Auth::user()->provider;
+        
+        if (!$provider) {
+            abort(403, 'You must be a provider to access this page.');
+        }
+
+        // Get all requests for all parking listings belonging to this provider
+        $requests = ParkingRequest::whereHas('parking', function($query) use ($provider) {
+            $query->where('provider_id', $provider->id);
+        })
+        ->with(['user', 'parking'])
+        ->latest()
+        ->paginate(20);
+
+        return view('parking.all-requests', compact('requests'));
+    }
+
+    /**
      * Show parking requests for the provider.
      */
     public function requests(ParkingListing $parking): View
@@ -351,7 +400,10 @@ class ParkingController extends Controller
 
         $request->accept();
 
-        return back()->with('success', 'Parking request accepted!');
+        // Send notification to customer
+        $request->user->notify(new BookingAccepted($request));
+
+        return back()->with('success', 'Parking request accepted! Customer has been notified.');
     }
 
     /**
@@ -372,6 +424,9 @@ class ParkingController extends Controller
 
         $request->reject();
 
-        return back()->with('success', 'Parking request rejected!');
+        // Send notification to customer
+        $request->user->notify(new BookingRejected($request));
+
+        return back()->with('success', 'Parking request rejected. Customer has been notified.');
     }
 }

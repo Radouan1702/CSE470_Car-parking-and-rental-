@@ -1,50 +1,80 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Become a Provider') }}
-        </h2>
-    </x-slot>
+@extends('layouts.carbook')
+@section('title', 'Become a Provider')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <h3 class="text-lg font-semibold mb-4">Create Provider Account</h3>
+@section('content')
+<section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ asset('carbook/images/bg_3.jpg') }}'); height: 250px;" data-stellar-background-ratio="0.5">
+  <div class="overlay"></div>
+  <div class="container">
+    <div class="row no-gutters slider-text js-fullheight align-items-end justify-content-start" style="height: 250px;">
+      <div class="col-md-9 ftco-animate pb-5">
+          <p class="breadcrumbs"><span class="mr-2"><a href="{{ route('welcome') }}">Home <i class="ion-ios-arrow-forward"></i></a></span> <span>Become a Provider <i class="ion-ios-arrow-forward"></i></span></p>
+        <h1 class="mb-3 bread">Become a Provider</h1>
+      </div>
+    </div>
+  </div>
+</section>
 
-                    <form method="POST" action="{{ route('provider.store') }}">
-                        @csrf
+<section class="ftco-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0"><i class="fas fa-user-plus mr-2"></i>Create Provider Account</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-4">Join our platform as a service provider and start earning by offering parking spaces or vehicle rentals.</p>
 
-                        <div class="mb-4">
-                            <label for="provider_type" class="block text-sm font-medium text-gray-700">Provider Type</label>
-                            <select id="provider_type" name="provider_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
-                                <option value="">Select Provider Type</option>
-                                <option value="parking" {{ old('provider_type') === 'parking' ? 'selected' : '' }}>Parking Space Provider</option>
-                                <option value="vehicle" {{ old('provider_type') === 'vehicle' ? 'selected' : '' }}>Vehicle Rental Provider</option>
-                                <option value="both" {{ old('provider_type') === 'both' ? 'selected' : '' }}>Both</option>
-                            </select>
-                            @error('provider_type')
-                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
+                        <form method="POST" action="{{ route('provider.store') }}">
+                            @csrf
 
-                        <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded">
-                            <p class="text-blue-800 text-sm">
+                            <div class="form-group">
+                                <label for="provider_type">Provider Type *</label>
+                                <select id="provider_type" name="provider_type" class="form-control" required>
+                                    <option value="">Select Provider Type</option>
+                                    <option value="parking" {{ old('provider_type') === 'parking' ? 'selected' : '' }}>Parking Space Provider</option>
+                                    <option value="vehicle" {{ old('provider_type') === 'vehicle' ? 'selected' : '' }}>Vehicle Rental Provider</option>
+                                    <option value="both" {{ old('provider_type') === 'both' ? 'selected' : '' }}>Both</option>
+                                </select>
+                                @error('provider_type')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle mr-2"></i>
                                 <strong>Note:</strong> Your provider account will require verification by an administrator before you can start listing services on the platform.
-                            </p>
-                        </div>
+                            </div>
 
-                        <div class="flex items-center justify-between">
-                            <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                                Create Provider Account
-                            </button>
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ route('dashboard') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times mr-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check mr-2"></i>Create Provider Account
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
-                            <a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">
-                                Cancel
-                            </a>
-                        </div>
-                    </form>
+                <!-- Benefits Section -->
+                <div class="card mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-star mr-2"></i>Provider Benefits</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Earn money from your unused parking spaces or vehicles</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Manage your listings with an easy-to-use dashboard</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Set your own pricing and availability</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Get real-time notifications for booking requests</li>
+                            <li class="mb-2"><i class="fas fa-check-circle text-success mr-2"></i>Track your revenue with detailed analytics</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</x-app-layout>
+</section>
+@endsection
