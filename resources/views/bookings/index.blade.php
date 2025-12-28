@@ -55,7 +55,9 @@
                                     @if($booking->parking->photo_path)
                                         <img src="{{ asset('storage/' . $booking->parking->photo_path) }}" class="img-fluid rounded" alt="{{ $booking->parking->title }}">
                                     @else
-                                        <img src="{{ asset('carbook/images/car-1.jpg') }}" class="img-fluid rounded" alt="{{ $booking->parking->title }}">
+                                        <div class="d-flex align-items-center justify-content-center rounded" style="background-color: #e9ecef; height: 150px;">
+                                            <span class="text-muted"><i class="fas fa-image fa-2x"></i></span>
+                                        </div>
                                     @endif
                                 </div>
                                 <div class="col-md-6">
@@ -77,7 +79,7 @@
                                     </p>
                                 </div>
                                 <div class="col-md-3 text-right">
-                                    <h4 class="text-success mb-3">${{ number_format($booking->total_fare, 2) }}</h4>
+                                    <h4 class="text-success mb-3">TK {{ number_format($booking->total_fare, 2) }}</h4>
                                     
                                     @if($booking->status === 'pending')
                                         <span class="badge badge-warning badge-lg mb-2">

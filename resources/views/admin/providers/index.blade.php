@@ -65,12 +65,132 @@
                                                 <td>{{ $provider->created_at->format('M d, Y') }}</td>
                                                 <td>
                                                     @if($provider->verification_status === 'pending')
+                                                        <button type="button" class="btn btn-sm btn-info mr-1" data-toggle="modal" data-target="#viewModal{{ $provider->id }}">
+                                                            <i class="fas fa-eye"></i> View
+                                                        </button>
                                                         <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#approveModal{{ $provider->id }}">
                                                             <i class="fas fa-check"></i> Approve
                                                         </button>
                                                         <button type="button" class="btn btn-sm btn-danger" data-toggle="modal" data-target="#rejectModal{{ $provider->id }}">
                                                             <i class="fas fa-times"></i> Reject
                                                         </button>
+
+                                                        <!-- View Provider Details Modal -->
+                                                        <div class="modal fade" id="viewModal{{ $provider->id }}" tabindex="-1" role="dialog">
+                                                            <div class="modal-dialog modal-lg" role="document">
+                                                                <div class="modal-content">
+                                                                    <div class="modal-header bg-info text-white">
+                                                                        <h5 class="modal-title"><i class="fas fa-user-circle mr-2"></i>Provider Details</h5>
+                                                                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                                                            <span aria-hidden="true">&times;</span>
+                                                                        </button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-6">
+                                                                                <h6 class="text-primary"><i class="fas fa-user mr-2"></i>Personal Information</h6>
+                                                                                <table class="table table-sm table-borderless">
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">ID:</td>
+                                                                                        <td>{{ $provider->id }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Name:</td>
+                                                                                        <td>{{ $provider->user->name }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Email:</td>
+                                                                                        <td>{{ $provider->user->email }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Phone:</td>
+                                                                                        <td>{{ $provider->user->phone ?? 'N/A' }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Address:</td>
+                                                                                        <td>{{ $provider->user->address ?? 'N/A' }}</td>
+                                                                                    </tr>
+                                                                                </table>
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <h6 class="text-primary"><i class="fas fa-briefcase mr-2"></i>Provider Information</h6>
+                                                                                <table class="table table-sm table-borderless">
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Provider Type:</td>
+                                                                                        <td class="text-capitalize">{{ $provider->provider_type }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Status:</td>
+                                                                                        <td>
+                                                                                            <span class="badge 
+                                                                                                @if($provider->verification_status === 'approved') badge-success
+                                                                                                @elseif($provider->verification_status === 'pending') badge-warning
+                                                                                                @else badge-danger
+                                                                                                @endif">
+                                                                                                {{ ucfirst($provider->verification_status) }}
+                                                                                            </span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Registered:</td>
+                                                                                        <td>{{ $provider->created_at->format('M d, Y h:i A') }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Last Updated:</td>
+                                                                                        <td>{{ $provider->updated_at->format('M d, Y h:i A') }}</td>
+                                                                                    </tr>
+                                                                                    @if($provider->verification_notes)
+                                                                                        <tr>
+                                                                                            <td class="font-weight-bold">Notes:</td>
+                                                                                            <td>{{ $provider->verification_notes }}</td>
+                                                                                        </tr>
+                                                                                    @endif
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                        @if($provider->provider_type === 'parking')
+                                                                            <hr>
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <h6 class="text-primary"><i class="fas fa-parking mr-2"></i>Parking Listings</h6>
+                                                                                    @if($provider->parkingListings->count() > 0)
+                                                                                        <table class="table table-sm table-striped">
+                                                                                            <thead>
+                                                                                                <tr>
+                                                                                                    <th>Name</th>
+                                                                                                    <th>Location</th>
+                                                                                                    <th>Total Spaces</th>
+                                                                                                    <th>Status</th>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                                @foreach($provider->parkingListings as $listing)
+                                                                                                    <tr>
+                                                                                                        <td>{{ $listing->name }}</td>
+                                                                                                        <td>{{ $listing->location }}</td>
+                                                                                                        <td>{{ $listing->total_spaces }}</td>
+                                                                                                        <td>
+                                                                                                            <span class="badge badge-{{ $listing->status === 'active' ? 'success' : 'secondary' }}">
+                                                                                                                {{ ucfirst($listing->status) }}
+                                                                                                            </span>
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                @endforeach
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    @else
+                                                                                        <p class="text-muted mb-0">No parking listings yet.</p>
+                                                                                    @endif
+                                                                                </div>
+                                                                            </div>
+                                                                        @endif
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
 
                                                         <!-- Approve Modal -->
                                                         <div class="modal fade" id="approveModal{{ $provider->id }}" tabindex="-1" role="dialog">
@@ -128,12 +248,127 @@
                                                             </div>
                                                         </div>
                                                     @else
+                                                        <button type="button" class="btn btn-sm btn-info mr-1" data-toggle="modal" data-target="#viewModal{{ $provider->id }}">
+                                                            <i class="fas fa-eye"></i> View
+                                                        </button>
                                                         <span class="text-muted">{{ ucfirst($provider->verification_status) }}</span>
-                                                        @if($provider->verification_notes)
-                                                            <button type="button" class="btn btn-sm btn-info" data-toggle="tooltip" title="{{ $provider->verification_notes }}">
-                                                                <i class="fas fa-info-circle"></i>
-                                                            </button>
-                                                        @endif
+
+                                                        <!-- View Provider Details Modal (for approved/rejected) -->
+                                                        <div class="modal fade" id="viewModal{{ $provider->id }}" tabindex="-1" role="dialog">
+                                                            <div class="modal-dialog modal-lg" role="document">
+                                                                <div class="modal-content">
+                                                                    <div class="modal-header bg-info text-white">
+                                                                        <h5 class="modal-title"><i class="fas fa-user-circle mr-2"></i>Provider Details</h5>
+                                                                        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                                                            <span aria-hidden="true">&times;</span>
+                                                                        </button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-6">
+                                                                                <h6 class="text-primary"><i class="fas fa-user mr-2"></i>Personal Information</h6>
+                                                                                <table class="table table-sm table-borderless">
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">ID:</td>
+                                                                                        <td>{{ $provider->id }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Name:</td>
+                                                                                        <td>{{ $provider->user->name }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Email:</td>
+                                                                                        <td>{{ $provider->user->email }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Phone:</td>
+                                                                                        <td>{{ $provider->user->phone ?? 'N/A' }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Address:</td>
+                                                                                        <td>{{ $provider->user->address ?? 'N/A' }}</td>
+                                                                                    </tr>
+                                                                                </table>
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <h6 class="text-primary"><i class="fas fa-briefcase mr-2"></i>Provider Information</h6>
+                                                                                <table class="table table-sm table-borderless">
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Provider Type:</td>
+                                                                                        <td class="text-capitalize">{{ $provider->provider_type }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Status:</td>
+                                                                                        <td>
+                                                                                            <span class="badge 
+                                                                                                @if($provider->verification_status === 'approved') badge-success
+                                                                                                @elseif($provider->verification_status === 'pending') badge-warning
+                                                                                                @else badge-danger
+                                                                                                @endif">
+                                                                                                {{ ucfirst($provider->verification_status) }}
+                                                                                            </span>
+                                                                                        </td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Registered:</td>
+                                                                                        <td>{{ $provider->created_at->format('M d, Y h:i A') }}</td>
+                                                                                    </tr>
+                                                                                    <tr>
+                                                                                        <td class="font-weight-bold">Last Updated:</td>
+                                                                                        <td>{{ $provider->updated_at->format('M d, Y h:i A') }}</td>
+                                                                                    </tr>
+                                                                                    @if($provider->verification_notes)
+                                                                                        <tr>
+                                                                                            <td class="font-weight-bold">Notes:</td>
+                                                                                            <td>{{ $provider->verification_notes }}</td>
+                                                                                        </tr>
+                                                                                    @endif
+                                                                                </table>
+                                                                            </div>
+                                                                        </div>
+                                                                        @if($provider->provider_type === 'parking')
+                                                                            <hr>
+                                                                            <div class="row">
+                                                                                <div class="col-md-12">
+                                                                                    <h6 class="text-primary"><i class="fas fa-parking mr-2"></i>Parking Listings</h6>
+                                                                                    @if($provider->parkingListings->count() > 0)
+                                                                                        <table class="table table-sm table-striped">
+                                                                                            <thead>
+                                                                                                <tr>
+                                                                                                    <th>Name</th>
+                                                                                                    <th>Location</th>
+                                                                                                    <th>Total Spaces</th>
+                                                                                                    <th>Status</th>
+                                                                                                </tr>
+                                                                                            </thead>
+                                                                                            <tbody>
+                                                                                                @foreach($provider->parkingListings as $listing)
+                                                                                                    <tr>
+                                                                                                        <td>{{ $listing->name }}</td>
+                                                                                                        <td>{{ $listing->location }}</td>
+                                                                                                        <td>{{ $listing->total_spaces }}</td>
+                                                                                                        <td>
+                                                                                                            <span class="badge badge-{{ $listing->status === 'active' ? 'success' : 'secondary' }}">
+                                                                                                                {{ ucfirst($listing->status) }}
+                                                                                                            </span>
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                                @endforeach
+                                                                                            </tbody>
+                                                                                        </table>
+                                                                                    @else
+                                                                                        <p class="text-muted mb-0">No parking listings yet.</p>
+                                                                                    @endif
+                                                                                </div>
+                                                                            </div>
+                                                                        @endif
+                                                                    </div>
+                                                                    <div class="modal-footer">
+                                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     @endif
                                                 </td>
                                             </tr>

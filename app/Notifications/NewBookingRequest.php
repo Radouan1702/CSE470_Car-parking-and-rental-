@@ -45,7 +45,7 @@ class NewBookingRequest extends Notification implements ShouldQueue
             ->line('**Customer:** ' . $user->name)
             ->line('**Car Type:** ' . ucfirst($this->parkingRequest->car_type))
             ->line('**Duration:** ' . $this->parkingRequest->start_datetime->format('M d, Y H:i') . ' - ' . $this->parkingRequest->end_datetime->format('M d, Y H:i'))
-            ->line('**Total Fare:** $' . number_format($this->parkingRequest->total_fare, 2))
+            ->line('**Total Fare:** TK ' . number_format($this->parkingRequest->total_fare, 2))
             ->action('View Request', route('parking.requests', $parking->id))
             ->line('Please review and respond to this request.');
     }

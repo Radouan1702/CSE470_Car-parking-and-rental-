@@ -8,7 +8,14 @@
 php artisan migrate:fresh --seed
 ```
 
-### 2. Test the System
+### 2. Storage Setup (Required for Image Uploads)
+```bash
+# Create symbolic link for storage
+php artisan storage:link
+```
+**Note:** This creates a symbolic link from `public/storage` to `storage/app/public`, enabling uploaded images (parking photos, etc.) to be accessible via the web.
+
+### 3. Test the System
 
 **Option A: Use Registration Form**
 - Visit: `http://localhost:8000/register`

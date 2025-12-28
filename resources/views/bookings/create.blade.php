@@ -60,7 +60,7 @@
                                         <option value="{{ $pricing->car_type }}" 
                                                 data-rate="{{ $pricing->hourly_rate }}"
                                                 {{ old('car_type') === $pricing->car_type ? 'selected' : '' }}>
-                                            {{ ucfirst($pricing->car_type) }} - ${{ number_format($pricing->hourly_rate, 2) }}/hour
+                                            {{ ucfirst($pricing->car_type) }} - TK {{ number_format($pricing->hourly_rate, 2) }}/hr
                                         </option>
                                     @endforeach
                                 </select>
@@ -109,7 +109,7 @@
                             <div class="alert alert-info" id="fareEstimate" style="display: none;">
                                 <h5 class="mb-2"><i class="fas fa-calculator mr-2"></i>Estimated Fare</h5>
                                 <p class="mb-1"><strong>Duration:</strong> <span id="duration">-</span></p>
-                                <p class="mb-0"><strong>Total Fare:</strong> <span id="totalFare" class="text-success font-weight-bold">$0.00</span></p>
+                                <p class="mb-0"><strong>Total Fare:</strong> <span id="totalFare" class="text-success font-weight-bold">TK 0.00</span></p>
                             </div>
 
                             <!-- Actions -->
@@ -135,7 +135,9 @@
                     @if($parking->photo_path)
                         <img src="{{ asset('storage/' . $parking->photo_path) }}" class="card-img-top" alt="{{ $parking->title }}">
                     @else
-                        <img src="{{ asset('carbook/images/car-1.jpg') }}" class="card-img-top" alt="{{ $parking->title }}">
+                        <div class="d-flex align-items-center justify-content-center" style="background-color: #e9ecef; height: 200px;">
+                            <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
+                        </div>
                     @endif
                     <div class="card-body">
                         <h5 class="card-title">{{ $parking->title }}</h5>
@@ -212,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         durationSpan.textContent = durationText;
-        totalFareSpan.textContent = `$${totalFare.toFixed(2)}`;
+        totalFareSpan.textContent = `TK ${totalFare.toFixed(2)}`;
         fareEstimate.style.display = 'block';
     }
 

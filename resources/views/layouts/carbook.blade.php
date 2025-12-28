@@ -131,8 +131,8 @@
                         <h2 class="ftco-heading-2">Have Questions?</h2>
                         <div class="block-23 mb-3">
                             <ul>
-                                <li><span class="icon icon-map-marker"></span><span class="text">Your City, Your Country</span></li>
-                                <li><a href="#"><span class="icon icon-phone"></span><span class="text">+123 456 7890</span></a></li>
+                                <li><span class="icon icon-map-marker"></span><span class="text">Merul Badda, Dhaka, Bangladesh</span></li>
+                                <li><a href="#"><span class="icon icon-phone"></span><span class="text">+8801877833061</span></a></li>
                                 <li><a href="#"><span class="icon icon-envelope"></span><span class="text">info@carpr.com</span></a></li>
                             </ul>
                         </div>

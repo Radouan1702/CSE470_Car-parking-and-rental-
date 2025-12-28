@@ -98,7 +98,12 @@
                     @if($parking->photo_path)
                         <img src="{{ asset('storage/' . $parking->photo_path) }}" class="card-img-top" alt="{{ $parking->title }}">
                     @else
-                        <img src="{{ asset('carbook/images/car-1.jpg') }}" class="card-img-top" alt="{{ $parking->title }}">
+                        <div class="d-flex align-items-center justify-content-center" style="background-color: #e9ecef; height: 400px;">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-image fa-5x mb-3"></i>
+                                <p>No image uploaded</p>
+                            </div>
+                        </div>
                     @endif
                     <div class="card-body">
                         <h2 class="card-title">{{ $parking->title }}</h2>
@@ -139,7 +144,7 @@
                         @forelse($parking->pricing as $pricing)
                             <div class="d-flex justify-content-between mb-2">
                                 <strong>{{ ucfirst($pricing->car_type) }} Car:</strong>
-                                <span class="text-success">${{ number_format($pricing->hourly_rate, 2) }}/hr</span>
+                                <span class="text-success">TK {{ number_format($pricing->hourly_rate, 2) }}/hr</span>
                             </div>
                         @empty
                             <p class="text-muted mb-0">No pricing set</p>

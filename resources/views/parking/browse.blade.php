@@ -58,21 +58,27 @@
                 @forelse($parkingListings as $parking)
                     <div class="col-md-4 ftco-animate">
                         <div class="car-wrap rounded ftco-animate">
-                            <div class="img rounded d-flex align-items-end" style="background-image: url({{ $parking->photo_path ? asset('storage/' . $parking->photo_path) : asset('carbook/images/car-1.jpg') }}); height: 250px;">
-                            </div>
+                            @if($parking->photo_path)
+                                <div class="img rounded d-flex align-items-end" style="background-image: url({{ asset('storage/' . $parking->photo_path) }}); height: 250px;">
+                                </div>
+                            @else
+                                <div class="img rounded d-flex align-items-center justify-content-center" style="background-color: #e9ecef; height: 250px;">
+                                    <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
+                                </div>
+                            @endif
                             <div class="text">
                                 <h2 class="mb-0"><a href="{{ url('/parking/' . $parking->id) }}">{{ $parking->title }}</a></h2>
                                 <div class="d-flex mb-3">
                                     <span class="cat">{{ ucfirst($parking->status) }}</span>
                                     <p class="price ml-auto">
-                                        ${{ $parking->pricing->min('hourly_rate') ?? 'N/A' }} 
-                                        <span>/hour</span>
+                                        TK {{ $parking->pricing->min('hourly_rate') ?? 'N/A' }} 
+                                        <span>/hr</span>
                                     </p>
                                 </div>
                                 <p class="d-flex mb-0 d-block">
                                     <a href="{{ url('/parking/' . $parking->id) }}" class="btn btn-primary py-2 mr-1">View Details</a>
                                     @auth
-                                        <a href="{{ url('/parking/' . $parking->id . '/request') }}" class="btn btn-secondary py-2 ml-1">Book Now</a>
+                                        <a href="{{ route('bookings.create', $parking) }}" class="btn btn-secondary py-2 ml-1">Book Now</a>
                                     @else
                                         <a href="{{ route('login') }}" class="btn btn-secondary py-2 ml-1">Login to Book</a>
                                     @endauth
@@ -106,19 +112,19 @@
     <style>
         /* Custom styling for car type selector */
         .car-type-select {
-            background-color: #000;
-            color: #fff;
-            border: 2px solid #333;
+            background-color: #fff;
+            color: #000;
+            border: 1px solid #ced4da;
         }
         
         .car-type-select option {
-            background-color: #000;
-            color: #fff;
+            background-color: #fff;
+            color: #000;
         }
         
         .car-type-select:focus {
-            background-color: #000;
-            color: #fff;
+            background-color: #fff;
+            color: #000;
             border-color: #01d28e;
             box-shadow: 0 0 0 0.2rem rgba(1, 210, 142, 0.25);
         }

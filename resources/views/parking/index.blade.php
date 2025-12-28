@@ -59,8 +59,9 @@
                                     </div>
                                 </div>
                             @else
-                                <div class="img rounded d-flex align-items-end" style="background-image: url({{ asset('carbook/images/car-1.jpg') }}); height: 250px;">
-                                    <div class="price-wrap d-flex">
+                                <div class="img rounded d-flex align-items-center justify-content-center" style="background-color: #e9ecef; height: 250px; position: relative;">
+                                    <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
+                                    <div class="price-wrap d-flex" style="position: absolute; bottom: 0; left: 0;">
                                         <span class="badge {{ $parking->status === 'active' ? 'badge-success' : 'badge-secondary' }}">
                                             {{ ucfirst($parking->status) }}
                                         </span>

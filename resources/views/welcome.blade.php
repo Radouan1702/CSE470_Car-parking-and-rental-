@@ -14,7 +14,7 @@
                         <p style="font-size: 18px;">Your trusted platform for car rentals and parking solutions. Making transportation easier, one booking at a time.</p>
                         <div class="mt-5">
                             <a href="{{ url('/parking/browse') }}" class="btn btn-primary btn-lg mr-2">Browse Parking</a>
-                            <a href="{{ route('register') }}" class="btn btn-white btn-lg">Become a Provider</a>
+                            <a href="{{ route('register') }}" class="btn btn-primary btn-lg">Become a Provider</a>
                         </div>
                     </div>
                 </div>
@@ -37,7 +37,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="" class="label">Car Type</label>
-                                    <select name="car_type" class="form-control">
+                                    <select name="car_type" class="form-control car-type-select">
                                         <option value="">Any</option>
                                         <option value="small">Small</option>
                                         <option value="medium">Medium</option>
@@ -222,3 +222,29 @@
         </div>
     </section>
 @endsection
+
+<style>
+    /* Fix car type dropdown styling */
+    .car-type-select {
+        background-color: #fff !important;
+        color: #000 !important;
+        border: 1px solid #ced4da !important;
+    }
+    
+    .car-type-select option {
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+    
+    .car-type-select:focus {
+        background-color: #fff !important;
+        color: #000 !important;
+        border-color: #01d28e !important;
+        box-shadow: 0 0 0 0.2rem rgba(1, 210, 142, 0.25) !important;
+    }
+    
+    .car-type-select:hover {
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+</style>

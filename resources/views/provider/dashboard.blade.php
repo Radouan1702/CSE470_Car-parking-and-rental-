@@ -456,7 +456,7 @@
                     <div class="stat-icon" style="color: #30cfd0;">
                         <i class="fas fa-credit-card"></i>
                     </div>
-                    <div class="stat-value">${{ number_format($stats['total_revenue'], 0) }}</div>
+                    <div class="stat-value">TK {{ number_format($stats['total_revenue'], 0) }}</div>
                     <div class="stat-label">Total Revenue</div>
                     <span class="stat-badge" style="background: #e8f5e9; color: #2e7d32;">{{ $stats['accepted_requests'] }} Bookings</span>
                 </div>
@@ -467,7 +467,7 @@
                     <div class="stat-icon" style="color: #a8edea;">
                         <i class="fas fa-chart-line"></i>
                     </div>
-                    <div class="stat-value">${{ number_format($stats['monthly_revenue'], 0) }}</div>
+                    <div class="stat-value">TK {{ number_format($stats['monthly_revenue'], 0) }}</div>
                     <div class="stat-label">This Month</div>
                     <span class="stat-badge" style="background: #424242; color: white;">{{ now()->format('M Y') }}</span>
                 </div>
@@ -537,7 +537,7 @@
                                         </div>
                                     </div>
                                     <div class="request-meta">
-                                        <div class="request-amount">${{ number_format($request->total_fare, 2) }}</div>
+                                        <div class="request-amount">TK {{ number_format($request->total_fare, 2) }}</div>
                                         @if($request->status === 'pending')
                                             <span class="badge badge-pending">Pending</span>
                                         @elseif($request->status === 'accepted')
@@ -595,7 +595,7 @@
                                         <p class="listing-bookings">{{ $bookings }} bookings</p>
                                     </div>
                                     <div class="listing-stats">
-                                        <div class="listing-revenue">${{ number_format($revenue, 0) }}</div>
+                                        <div class="listing-revenue">TK {{ number_format($revenue, 0) }}</div>
                                         <a href="{{ route('parking.show', $listing) }}" class="btn btn-sm btn-outline-primary mt-2">View</a>
                                     </div>
                                 </div>
@@ -669,7 +669,7 @@
                             <div class="progress-wrapper">
                                 <div class="progress-label">
                                     <span><strong>{{ \Carbon\Carbon::parse($month->month)->format('M Y') }}</strong> - {{ $month->bookings }} bookings</span>
-                                    <span class="text-success">${{ number_format($month->revenue, 2) }}</span>
+                                    <span class="text-success">TK {{ number_format($month->revenue, 2) }}</span>
                                 </div>
                                 <div class="progress">
                                     @php
@@ -740,7 +740,7 @@
                                     </td>
                                     <td>
                                         @if($listing->pricing->count() > 0)
-                                            <strong>${{ number_format($listing->pricing->min('hourly_rate'), 0) }} - ${{ number_format($listing->pricing->max('hourly_rate'), 0) }}</strong>/hr
+                                            <strong>TK {{ number_format($listing->pricing->min('hourly_rate'), 0) }} - TK {{ number_format($listing->pricing->max('hourly_rate'), 0) }}</strong>/hr
                                         @else
                                             <span class="text-muted">-</span>
                                         @endif

@@ -78,7 +78,7 @@ class BookingController extends Controller
         $parking->provider->user->notify(new NewBookingRequest($bookingRequest));
 
         return redirect()->route('bookings.index')
-            ->with('success', 'Booking request submitted successfully! Total fare: $' . number_format($totalFare, 2));
+            ->with('success', 'Booking request submitted successfully! Total fare: TK ' . number_format($totalFare, 2));
     }
 
     /**

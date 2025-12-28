@@ -12,7 +12,6 @@ Route::get('/', function () {
 
 // Public Parking Browse (no auth required)
 Route::get('/parking/browse', [ParkingController::class, 'browse'])->name('parking.browse');
-Route::get('/parking/{parking}', [ParkingController::class, 'show'])->name('parking.public.show');
 
 Route::get('/dashboard', function () {
     $user = Auth::user();
@@ -65,7 +64,8 @@ Route::middleware('auth')->group(function () {
         // Request Management - All requests for provider (MUST be before /{parking} routes)
         Route::get('/requests/all', [ParkingController::class, 'allRequests'])->name('requests.all');
         
-        Route::get('/{parking}', [ParkingController::class, 'show'])->name('show');
+        // Show route for providers (must be inside middleware group)
+        Route::get('/{parking}/show', [ParkingController::class, 'show'])->name('show');
         Route::get('/{parking}/edit', [ParkingController::class, 'edit'])->name('edit');
         Route::patch('/{parking}', [ParkingController::class, 'update'])->name('update');
         Route::delete('/{parking}', [ParkingController::class, 'destroy'])->name('destroy');
@@ -96,6 +96,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/parking/requests', [\App\Http\Controllers\Admin\ParkingAdminController::class, 'requests'])->name('parking.requests');
     });
 });
+
+// Public parking detail view (must be after all specific routes)
+Route::get('/parking/{parking}', [ParkingController::class, 'show'])
+    ->where('parking', '[0-9]+')
+    ->name('parking.public.show');
 
 require __DIR__.'/auth.php';
 
