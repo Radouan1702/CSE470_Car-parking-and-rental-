@@ -78,8 +78,8 @@
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <h6 class="text-uppercase mb-2">Total Revenue</h6>
-                                <h2 class="mb-0">TK {{ number_format($stats['total_revenue'], 2) }}</h2>
-                                <small>TK {{ number_format($stats['monthly_revenue'], 2) }} this month</small>
+                                <h2 class="mb-0">${{ number_format($stats['total_revenue'], 2) }}</h2>
+                                <small>${{ number_format($stats['monthly_revenue'], 2) }} this month</small>
                             </div>
                             <div>
                                 <i class="fas fa-dollar-sign fa-3x opacity-50"></i>
@@ -170,7 +170,7 @@
                                                 @endif
                                             </td>
                                             <td>
-                                                <strong>TK {{ number_format($request->total_fare, 2) }}</strong>
+                                                <strong>${{ number_format($request->total_fare, 2) }}</strong>
                                             </td>
                                         </tr>
                                     @empty
@@ -259,7 +259,7 @@
                                 <p class="text-muted mb-0">Pending</p>
                             </div>
                             <div class="col-md-3">
-                                <h4 class="text-info">TK {{ number_format($stats['monthly_revenue'], 2) }}</h4>
+                                <h4 class="text-info">${{ number_format($stats['monthly_revenue'], 2) }}</h4>
                                 <p class="text-muted mb-0">Monthly Revenue</p>
                             </div>
                         </div>

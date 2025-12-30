@@ -77,7 +77,7 @@
 
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_small">Small Car (TK/hr) *</label>
+                                                <label for="price_small">Small Car ($/hr) *</label>
                                                 <input type="number" name="price_small" id="price_small" step="0.01" min="0" 
                                                     value="{{ old('price_small', $pricingMap->get('small')->hourly_rate ?? '') }}" required class="form-control">
                                                 @error('price_small')
@@ -88,7 +88,7 @@
 
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_medium">Medium Car (TK/hr) *</label>
+                                                <label for="price_medium">Medium Car ($/hr) *</label>
                                                 <input type="number" name="price_medium" id="price_medium" step="0.01" min="0" 
                                                     value="{{ old('price_medium', $pricingMap->get('medium')->hourly_rate ?? '') }}" required class="form-control">
                                                 @error('price_medium')
@@ -99,7 +99,7 @@
 
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_large">Large Car (TK/hr) *</label>
+                                                <label for="price_large">Large Car ($/hr) *</label>
                                                 <input type="number" name="price_large" id="price_large" step="0.01" min="0" 
                                                     value="{{ old('price_large', $pricingMap->get('large')->hourly_rate ?? '') }}" required class="form-control">
                                                 @error('price_large')

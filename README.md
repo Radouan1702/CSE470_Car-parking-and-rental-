@@ -92,17 +92,12 @@ DB_PASSWORD=your_password
 php artisan migrate:fresh --seed
 ```
 
-6. **Create storage link (Required for image uploads)**
-```bash
-php artisan storage:link
-```
-
-7. **Build assets**
+6. **Build assets**
 ```bash
 npm run build
 ```
 
-8. **Start development server**
+7. **Start development server**
 ```bash
 php artisan serve
 ```

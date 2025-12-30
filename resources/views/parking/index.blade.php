@@ -59,9 +59,8 @@
                                     </div>
                                 </div>
                             @else
-                                <div class="img rounded d-flex align-items-center justify-content-center" style="background-color: #e9ecef; height: 250px; position: relative;">
-                                    <span class="text-muted"><i class="fas fa-image fa-3x"></i></span>
-                                    <div class="price-wrap d-flex" style="position: absolute; bottom: 0; left: 0;">
+                                <div class="img rounded d-flex align-items-end" style="background-image: url({{ asset('carbook/images/car-1.jpg') }}); height: 250px;">
+                                    <div class="price-wrap d-flex">
                                         <span class="badge {{ $parking->status === 'active' ? 'badge-success' : 'badge-secondary' }}">
                                             {{ ucfirst($parking->status) }}
                                         </span>
@@ -70,7 +69,7 @@
                             @endif
                             
                             <div class="text">
-                                <h2 class="mb-0"><a href="{{ route('parking.show', $parking) }}">{{ $parking->title }}</a></h2>
+                                <h2 class="mb-0"><a href="{{ route('parking.public.show', $parking) }}">{{ $parking->title }}</a></h2>
                                 <div class="d-flex mb-2">
                                     <span class="cat"><i class="fas fa-map-marker-alt"></i> {{ Str::limit($parking->full_address, 30) }}</span>
                                 </div>
@@ -78,7 +77,7 @@
                                     <small><i class="fas fa-bell"></i> {{ $parking->requests_count }} booking(s)</small>
                                 </p>
                                 <p class="d-flex mb-0 d-block mt-3">
-                                    <a href="{{ route('parking.show', $parking) }}" class="btn btn-primary py-2 mr-1" style="flex: 1;">
+                                    <a href="{{ route('parking.public.show', $parking) }}" class="btn btn-primary py-2 mr-1" style="flex: 1;">
                                         <i class="fas fa-eye"></i> View
                                     </a>
                                     <a href="{{ route('parking.edit', $parking) }}" class="btn btn-warning py-2 mr-1" style="flex: 1;">

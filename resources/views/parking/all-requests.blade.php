@@ -67,7 +67,7 @@
                                         </td>
                                         <td>{{ \Carbon\Carbon::parse($request->start_datetime)->format('M d, Y H:i') }}</td>
                                         <td>{{ \Carbon\Carbon::parse($request->end_datetime)->format('M d, Y H:i') }}</td>
-                                        <td><strong>TK {{ number_format($request->total_fare, 2) }}</strong></td>
+                                        <td><strong>${{ number_format($request->total_fare, 2) }}</strong></td>
                                         <td>
                                             @if($request->status === 'pending')
                                                 <span class="badge badge-warning">Pending</span>

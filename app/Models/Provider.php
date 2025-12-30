@@ -50,6 +50,30 @@ class Provider extends Model
     }
 
     /**
+     * Get the vehicle listings for the provider.
+     */
+    public function vehicleListings(): HasMany
+    {
+        return $this->hasMany(VehicleListing::class);
+    }
+
+    /**
+     * Get the payout requests for the provider.
+     */
+    public function payoutRequests(): HasMany
+    {
+        return $this->hasMany(PayoutRequest::class);
+    }
+
+    /**
+     * Get the payment transactions for the provider.
+     */
+    public function paymentTransactions(): HasMany
+    {
+        return $this->hasMany(PaymentTransaction::class);
+    }
+
+    /**
      * Check if the provider is verified.
      */
     public function isApproved(): bool
@@ -93,5 +117,54 @@ class Provider extends Model
             'verification_status' => 'rejected',
             'verification_notes' => $notes,
         ]);
+    }
+
+    /**
+     * Get total earnings from all paid transactions.
+     */
+    public function getTotalEarnings(): float
+    {
+        return $this->paymentTransactions()
+            ->where('status', 'captured')
+            ->sum('amount');
+    }
+
+    /**
+     * Get total amount already paid out.
+     */
+    public function getTotalPaidOut(): float
+    {
+        return $this->payoutRequests()
+            ->where('status', 'approved')
+            ->sum('amount');
+    }
+
+    /**
+     * Get available balance (earnings minus payouts).
+     */
+    public function getAvailableBalance(): float
+    {
+        return $this->getTotalEarnings() - $this->getTotalPaidOut();
+    }
+
+    /**
+     * Get pending earnings from accepted/active bookings not yet completed.
+     */
+    public function getPendingEarnings(): float
+    {
+        return ParkingRequest::whereHas('parking', function ($query) {
+            $query->where('provider_id', $this->id);
+        })
+        ->whereIn('status', ['accepted', 'active'])
+        ->where('payment_status', '!=', 'paid')
+        ->sum('total_fare') ?? 0;
+    }
+
+    /**
+     * Get total projected earnings (actual + pending).
+     */
+    public function getProjectedEarnings(): float
+    {
+        return $this->getTotalEarnings() + $this->getPendingEarnings();
     }
 }

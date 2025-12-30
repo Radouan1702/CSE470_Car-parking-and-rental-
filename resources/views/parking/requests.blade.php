@@ -73,7 +73,7 @@
                                         </td>
                                         <td>{{ $request->start_date->format('M d, Y H:i') }}</td>
                                         <td>{{ $request->end_date->format('M d, Y H:i') }}</td>
-                                        <td><strong>TK {{ number_format($request->total_price, 2) }}</strong></td>
+                                        <td><strong>${{ number_format($request->total_price, 2) }}</strong></td>
                                         <td>
                                             @if($request->status === 'pending')
                                                 <span class="badge badge-warning">Pending</span>

@@ -49,7 +49,7 @@
             <div class="col-md-3 mb-3">
                 <div class="card bg-info text-white">
                     <div class="card-body text-center">
-                        <h2 class="mb-2">TK {{ number_format($stats['total_revenue'], 2) }}</h2>
+                        <h2 class="mb-2">${{ number_format($stats['total_revenue'], 2) }}</h2>
                         <p class="mb-0"><i class="fas fa-dollar-sign mr-2"></i>Total Revenue</p>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
                                                 <small class="text-muted">{{ \Carbon\Carbon::parse($request->end_datetime)->format('h:i A') }}</small>
                                             </td>
                                             <td>
-                                                <strong class="text-success">TK {{ number_format($request->total_fare, 2) }}</strong>
+                                                <strong class="text-success">${{ number_format($request->total_fare, 2) }}</strong>
                                             </td>
                                             <td>
                                                 @if($request->status === 'pending')

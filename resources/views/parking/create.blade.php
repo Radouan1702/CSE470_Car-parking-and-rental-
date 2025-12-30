@@ -71,8 +71,8 @@
                                         <!-- Small Car -->
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_small">Small Car (TK/hr) *</label>
-                                                <input type="number" name="price_small" id="price_small" step="1" min="0" value="{{ old('price_small') }}" required class="form-control">
+                                                <label for="price_small">Small Car ($/hr) *</label>
+                                                <input type="number" name="price_small" id="price_small" step="0.01" min="0" value="{{ old('price_small') }}" required class="form-control">
                                                 @error('price_small')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
@@ -82,8 +82,8 @@
                                         <!-- Medium Car -->
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_medium">Medium Car (TK/hr) *</label>
-                                                <input type="number" name="price_medium" id="price_medium" step="1" min="0" value="{{ old('price_medium') }}" required class="form-control">
+                                                <label for="price_medium">Medium Car ($/hr) *</label>
+                                                <input type="number" name="price_medium" id="price_medium" step="0.01" min="0" value="{{ old('price_medium') }}" required class="form-control">
                                                 @error('price_medium')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror
@@ -93,8 +93,8 @@
                                         <!-- Large Car -->
                                         <div class="col-md-4">
                                             <div class="form-group">
-                                                <label for="price_large">Large Car (TK/hr) *</label>
-                                                <input type="number" name="price_large" id="price_large" step="1" min="0" value="{{ old('price_large') }}" required class="form-control">
+                                                <label for="price_large">Large Car ($/hr) *</label>
+                                                <input type="number" name="price_large" id="price_large" step="0.01" min="0" value="{{ old('price_large') }}" required class="form-control">
                                                 @error('price_large')
                                                     <small class="text-danger">{{ $message }}</small>
                                                 @enderror

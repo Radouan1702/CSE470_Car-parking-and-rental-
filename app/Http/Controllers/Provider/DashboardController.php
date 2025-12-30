@@ -47,15 +47,16 @@ class DashboardController extends Controller
             'pending_requests' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
                 ->where('status', 'pending')->count(),
             'accepted_requests' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
-                ->where('status', 'accepted')->count(),
+                ->whereIn('status', ['accepted', 'active', 'completed'])->count(),
             'rejected_requests' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
                 ->where('status', 'rejected')->count(),
-            'total_revenue' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
-                ->where('status', 'accepted')->sum('total_fare'),
-            'monthly_revenue' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
-                ->where('status', 'accepted')
-                ->whereMonth('created_at', now()->month)
-                ->sum('total_fare'),
+            'total_revenue' => $provider->getTotalEarnings(),
+            'pending_earnings' => $provider->getPendingEarnings(),
+            'monthly_revenue' => $provider->paymentTransactions()
+                ->where('status', 'captured')
+                ->whereMonth('processed_at', now()->month)
+                ->whereYear('processed_at', now()->year)
+                ->sum('amount'),
             'today_requests' => ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
                 ->whereDate('created_at', today())->count(),
         ];
@@ -68,12 +69,12 @@ class DashboardController extends Controller
             ->get();
 
         // Get monthly revenue chart data (last 6 months)
-        $monthlyRevenue = ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
-            ->where('status', 'accepted')
-            ->where('created_at', '>=', now()->subMonths(6))
+        $monthlyRevenue = $provider->paymentTransactions()
+            ->where('status', 'captured')
+            ->where('processed_at', '>=', now()->subMonths(6))
             ->select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
-                DB::raw('SUM(total_fare) as revenue'),
+                DB::raw('DATE_FORMAT(processed_at, "%Y-%m") as month'),
+                DB::raw('SUM(amount) as revenue'),
                 DB::raw('COUNT(*) as bookings')
             )
             ->groupBy('month')
@@ -89,8 +90,13 @@ class DashboardController extends Controller
 
         // Get top performing listings
         $topListings = $parkingListings
-            ->sortByDesc(function($listing) {
-                return $listing->requests->where('status', 'accepted')->sum('total_fare');
+            ->sortByDesc(function($listing) use ($provider) {
+                return $provider->paymentTransactions()
+                    ->whereHas('parkingRequest', function($q) use ($listing) {
+                        $q->where('parking_id', $listing->id);
+                    })
+                    ->where('status', 'captured')
+                    ->sum('amount');
             })
             ->take(5);
 

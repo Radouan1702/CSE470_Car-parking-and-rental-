@@ -1,74 +1,63 @@
 <section>
     <header>
-        <h4 class="text-dark">Profile Information</h4>
-        <p class="text-muted">Update your account's profile information and email address.</p>
+        <h2 class="text-lg font-medium">Profile Information</h2>
+        <p class="mt-1 text-sm text-gray-600">Update your account's profile information and email address.</p>
     </header>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-4">
+    <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
-        @method('patch')
+    </form>
 
-        <div class="form-group">
-            <label for="name">Name</label>
-            <input type="text" class="form-control @error('name') is-invalid @enderror" 
-                   id="name" name="name" value="{{ old('name', $user->name) }}" required autofocus>
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+        @csrf
+        @method('PATCH')
+
+        <div>
+            <label for="name" class="block font-medium text-gray-700">Name</label>
+            <input id="name" class="block mt-1 w-full form-control" type="text" name="name" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name" />
             @error('name')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <span class="text-danger mt-2 text-sm">{{ $message }}</span>
             @enderror
         </div>
 
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" class="form-control @error('email') is-invalid @enderror" 
-                   id="email" name="email" value="{{ old('email', $user->email) }}" required>
+        <div>
+            <label for="email" class="block font-medium text-gray-700">Email</label>
+            <input id="email" class="block mt-1 w-full form-control" type="email" name="email" value="{{ old('email', $user->email) }}" required autocomplete="username" />
             @error('email')
-                <div class="invalid-feedback">{{ $message }}</div>
+                <span class="text-danger mt-2 text-sm">{{ $message }}</span>
             @enderror
-            
+
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <div class="mt-2">
-                    <p class="text-warning">
+                <div>
+                    <p class="text-sm mt-2 text-gray-800">
                         Your email address is unverified.
-                        <button form="send-verification" class="btn btn-link p-0">Click here to re-send the verification email.</button>
+
+                        <button form="send-verification" class="underline text-sm text-gray-600 hover:text-gray-900">
+                            Click here to re-send the verification email.
+                        </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="text-success mt-2">A new verification link has been sent to your email address.</p>
+                        <p class="mt-2 font-medium text-sm text-green-600">
+                            A new verification link has been sent to your email address.
+                        </p>
                     @endif
                 </div>
             @endif
         </div>
 
-        <div class="form-group">
-            <label for="phone">Phone</label>
-            <input type="text" class="form-control @error('phone') is-invalid @enderror" 
-                   id="phone" name="phone" value="{{ old('phone', $user->phone) }}">
-            @error('phone')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="address">Address</label>
-            <textarea class="form-control @error('address') is-invalid @enderror" 
-                      id="address" name="address" rows="3">{{ old('address', $user->address) }}</textarea>
-            @error('address')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
-
-        <div class="d-flex align-items-center gap-4">
-            <button type="submit" class="btn btn-primary">Save</button>
+        <div class="flex items-center gap-4">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
 
             @if (session('status') === 'profile-updated')
-                <p class="text-success mb-0 ml-3">Saved.</p>
+                <p
+                    x-data="{ show: true }"
+                    x-show="show"
+                    x-transition
+                    x-init="setTimeout(() => show = false, 2000)"
+                    class="text-sm text-gray-600"
+                >{{ __('Saved.') }}</p>
             @endif
         </div>
     </form>
 </section>
-
-@if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-    <form id="send-verification" method="post" action="{{ route('verification.send') }}">
-        @csrf
-    </form>
-@endif

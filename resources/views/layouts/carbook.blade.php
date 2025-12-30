@@ -10,6 +10,9 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700,800&display=swap" rel="stylesheet">
 
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <!-- Styles -->
     <link rel="stylesheet" href="{{ asset('carbook/css/open-iconic-bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('carbook/css/animate.css') }}">
@@ -38,42 +41,78 @@
             <div class="collapse navbar-collapse" id="ftco-nav">
                 <ul class="navbar-nav ml-auto">
                     <li class="nav-item {{ request()->is('/') ? 'active' : '' }}">
-                        <a href="{{ url('/') }}" class="nav-link">Home</a>
+                        <a href="{{ url('/') }}" class="nav-link"><i class="fas fa-home"></i> Home</a>
                     </li>
                     <li class="nav-item {{ request()->is('parking*') ? 'active' : '' }}">
-                        <a href="{{ route('parking.browse') }}" class="nav-link">Parking</a>
+                        <a href="{{ route('parking.browse') }}" class="nav-link"><i class="fas fa-parking"></i> Parking</a>
                     </li>
-                    <li class="nav-item {{ request()->is('rentals*') ? 'active' : '' }}">
-                        <a href="#" class="nav-link">Car Rentals</a>
+                    <li class="nav-item {{ request()->is('vehicles*') ? 'active' : '' }}">
+                        <a href="{{ route('vehicles.browse') }}" class="nav-link"><i class="fas fa-car"></i> Rent Vehicles</a>
                     </li>
+                    @auth
+                        <!-- Messages Icon -->
+                        <li class="nav-item">
+                            <a href="{{ route('messages.index') }}" class="nav-link" style="position: relative;" title="Messages">
+                                <i class="fas fa-comments"></i>
+                                <span class="badge badge-primary" id="unread-badge" style="position: absolute; top: 2px; right: -2px; border-radius: 50%; padding: 3px 6px; font-size: 10px; display: none;">0</span>
+                            </a>
+                        </li>
+                    @endauth
                     @guest
                         <li class="nav-item">
-                            <a href="{{ route('login') }}" class="nav-link">Login</a>
+                            <a href="{{ route('login') }}" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a>
                         </li>
                         <li class="nav-item">
-                            <a href="{{ route('register') }}" class="nav-link">Register</a>
+                            <a href="{{ route('register') }}" class="nav-link"><i class="fas fa-user-plus"></i> Register</a>
                         </li>
                     @else
+                        <!-- Notification Bell -->
+                        <li class="nav-item">
+                            <a href="{{ route('notifications.index') }}" class="nav-link" style="position: relative;" title="Notifications">
+                                <i class="fas fa-bell"></i>
+                                @php
+                                    $unreadCount = Auth::user()->unreadNotifications()->count();
+                                @endphp
+                                @if($unreadCount > 0)
+                                    <span class="badge badge-danger" style="position: absolute; top: 2px; right: -2px; border-radius: 50%; padding: 3px 6px; font-size: 10px; line-height: 1; min-width: 18px; text-align: center;">
+                                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                {{ Auth::user()->name }}
+                                <i class="fas fa-user-circle"></i> {{ Auth::user()->name }}
                             </a>
                             <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                 @if(Auth::user()->isAdmin())
                                     <a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt mr-2"></i>Admin Dashboard</a>
                                     <a class="dropdown-item" href="{{ route('admin.providers.index') }}"><i class="fas fa-users mr-2"></i>Manage Providers</a>
                                 @elseif(Auth::user()->isProvider())
-                                    <a class="dropdown-item" href="{{ route('provider.dashboard') }}"><i class="fas fa-chart-line mr-2"></i>Analytics Dashboard</a>
+                                    <a class="dropdown-item" href="{{ route('provider.dashboard') }}"><i class="fas fa-chart-line mr-2"></i>Dashboard</a>
                                     <a class="dropdown-item" href="{{ route('provider.index') }}"><i class="fas fa-user-cog mr-2"></i>Provider Settings</a>
+                                    <div class="dropdown-divider"></div>
+                                    <h6 class="dropdown-header">Parking Management</h6>
                                     <a class="dropdown-item" href="{{ route('parking.index') }}"><i class="fas fa-parking mr-2"></i>My Parking Listings</a>
-                                    <a class="dropdown-item" href="{{ route('parking.create') }}"><i class="fas fa-plus-circle mr-2"></i>Add New Parking</a>
-                                    <a class="dropdown-item" href="{{ route('parking.requests.all') }}"><i class="fas fa-bell mr-2"></i>Booking Requests</a>
+                                    <a class="dropdown-item" href="{{ route('parking.create') }}"><i class="fas fa-plus-circle mr-2"></i>Add Parking</a>
+                                    <a class="dropdown-item" href="{{ route('parking.requests.all') }}"><i class="fas fa-bell mr-2"></i>Parking Requests</a>
+                                    <div class="dropdown-divider"></div>
+                                    <h6 class="dropdown-header">Vehicle Rental Management</h6>
+                                    <a class="dropdown-item" href="{{ route('vehicles.index') }}"><i class="fas fa-car mr-2"></i>My Vehicles</a>
+                                    <a class="dropdown-item" href="{{ route('vehicles.create') }}"><i class="fas fa-plus-circle mr-2"></i>Add Vehicle</a>
+                                    <a class="dropdown-item" href="{{ route('provider.rental-requests.index') }}"><i class="fas fa-clipboard-list mr-2"></i>Rental Requests</a>
                                 @else
                                     <a class="dropdown-item" href="{{ route('dashboard') }}"><i class="fas fa-home mr-2"></i>Dashboard</a>
+                                    <a class="dropdown-item" href="{{ route('bookings.index') }}"><i class="fas fa-parking mr-2"></i>My Parking Bookings</a>
+                                    <a class="dropdown-item" href="{{ route('rentals.index') }}"><i class="fas fa-car mr-2"></i>My Rentals</a>
                                     <a class="dropdown-item" href="{{ route('parking.browse') }}"><i class="fas fa-search mr-2"></i>Browse Parking</a>
+                                    <a class="dropdown-item" href="{{ route('vehicles.browse') }}"><i class="fas fa-car-side mr-2"></i>Browse Vehicles</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="{{ route('provider.create') }}"><i class="fas fa-store mr-2"></i>Become a Provider</a>
                                 @endif
-                                <a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user mr-2"></i>Profile</a>
                                 <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="fas fa-user-edit mr-2"></i>Edit Profile</a>
+                                <a class="dropdown-item" href="{{ route('payment-methods.index') }}"><i class="fas fa-credit-card mr-2"></i>Payment Methods</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
@@ -131,8 +170,8 @@
                         <h2 class="ftco-heading-2">Have Questions?</h2>
                         <div class="block-23 mb-3">
                             <ul>
-                                <li><span class="icon icon-map-marker"></span><span class="text">Merul Badda, Dhaka, Bangladesh</span></li>
-                                <li><a href="#"><span class="icon icon-phone"></span><span class="text">+8801877833061</span></a></li>
+                                <li><span class="icon icon-map-marker"></span><span class="text">Your City, Your Country</span></li>
+                                <li><a href="#"><span class="icon icon-phone"></span><span class="text">+123 456 7890</span></a></li>
                                 <li><a href="#"><span class="icon icon-envelope"></span><span class="text">info@carpr.com</span></a></li>
                             </ul>
                         </div>

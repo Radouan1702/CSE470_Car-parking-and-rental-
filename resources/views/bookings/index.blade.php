@@ -1,5 +1,71 @@
 @extends('layouts.carbook')
-@section('title', 'My Bookings')
+
+@push('styles')
+<style>
+    .filter-tabs {
+        background: #fff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .filter-tabs .btn-tab {
+        background: none;
+        border: none;
+        padding: 10px 20px;
+        color: #666;
+        font-weight: 500;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-right: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .filter-tabs .btn-tab.active {
+        color: #01d28e;
+        border-bottom-color: #01d28e;
+    }
+    
+    .filter-tabs .btn-tab:hover {
+        color: #01d28e;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    
+    .status-pending {
+        background: #fff3e0;
+        color: #f57f17;
+    }
+    
+    .status-accepted {
+        background: #e3f2fd;
+        color: #1565c0;
+    }
+    
+    .status-active {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-completed {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+    
+    .status-rejected {
+        background: #ffebee;
+        color: #c62828;
+    }
+</style>
+@endpush
 
 @section('content')
 <section class="hero-wrap hero-wrap-2 js-fullheight" style="background-image: url('{{ asset('carbook/images/bg_3.jpg') }}'); height: 250px;" data-stellar-background-ratio="0.5">
@@ -45,6 +111,26 @@
             </div>
         </div>
 
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="{{ route('bookings.index', ['status' => 'all']) }}" 
+               class="btn-tab {{ $status === 'all' ? 'active' : '' }}">
+                All Bookings ({{ $allCount }})
+            </a>
+            <a href="{{ route('bookings.index', ['status' => 'upcoming']) }}" 
+               class="btn-tab {{ $status === 'upcoming' ? 'active' : '' }}">
+                Upcoming ({{ $upcomingCount }})
+            </a>
+            <a href="{{ route('bookings.index', ['status' => 'completed']) }}" 
+               class="btn-tab {{ $status === 'completed' ? 'active' : '' }}">
+                Completed ({{ $completedCount }})
+            </a>
+            <a href="{{ route('bookings.index', ['status' => 'cancelled']) }}" 
+               class="btn-tab {{ $status === 'cancelled' ? 'active' : '' }}">
+                Cancelled ({{ $cancelledCount }})
+            </a>
+        </div>
+
         <div class="row">
             <div class="col-md-12">
                 @forelse($bookings as $booking)
@@ -55,9 +141,7 @@
                                     @if($booking->parking->photo_path)
                                         <img src="{{ asset('storage/' . $booking->parking->photo_path) }}" class="img-fluid rounded" alt="{{ $booking->parking->title }}">
                                     @else
-                                        <div class="d-flex align-items-center justify-content-center rounded" style="background-color: #e9ecef; height: 150px;">
-                                            <span class="text-muted"><i class="fas fa-image fa-2x"></i></span>
-                                        </div>
+                                        <img src="{{ asset('carbook/images/car-1.jpg') }}" class="img-fluid rounded" alt="{{ $booking->parking->title }}">
                                     @endif
                                 </div>
                                 <div class="col-md-6">
@@ -79,27 +163,44 @@
                                     </p>
                                 </div>
                                 <div class="col-md-3 text-right">
-                                    <h4 class="text-success mb-3">TK {{ number_format($booking->total_fare, 2) }}</h4>
+                                    <h4 class="text-success mb-3">${{ number_format($booking->total_fare, 2) }}</h4>
                                     
                                     @if($booking->status === 'pending')
-                                        <span class="badge badge-warning badge-lg mb-2">
+                                        <span class="status-badge status-pending mb-2 d-block">
                                             <i class="fas fa-clock mr-1"></i>Pending
                                         </span>
                                     @elseif($booking->status === 'accepted')
-                                        <span class="badge badge-success badge-lg mb-2">
+                                        <span class="status-badge status-accepted mb-2 d-block">
                                             <i class="fas fa-check mr-1"></i>Accepted
                                         </span>
-                                    @elseif($booking->status === 'rejected')
-                                        <span class="badge badge-danger badge-lg mb-2">
-                                            <i class="fas fa-times mr-1"></i>Rejected
-                                        </span>
-                                    @elseif($booking->status === 'cancelled')
-                                        <span class="badge badge-secondary badge-lg mb-2">
-                                            <i class="fas fa-ban mr-1"></i>Cancelled
+                                    @elseif($booking->status === 'active')
+                                        <span class="status-badge status-active mb-2 d-block">
+                                            <i class="fas fa-play mr-1"></i>Active
                                         </span>
                                     @elseif($booking->status === 'completed')
-                                        <span class="badge badge-info badge-lg mb-2">
+                                        <span class="status-badge status-completed mb-2 d-block">
                                             <i class="fas fa-check-circle mr-1"></i>Completed
+                                        </span>
+                                    @elseif($booking->status === 'rejected')
+                                        <span class="status-badge status-rejected mb-2 d-block">
+                                            <i class="fas fa-times mr-1"></i>Cancelled
+                                        </span>
+                                    @endif
+
+                                    @php
+                                        $paymentStatus = $booking->payment_status ?? 'pending';
+                                    @endphp
+                                    @if($paymentStatus === 'paid')
+                                        <span class="status-badge status-completed mb-2 d-block">
+                                            <i class="fas fa-lock mr-1"></i>Paid
+                                        </span>
+                                    @elseif($paymentStatus === 'failed')
+                                        <span class="status-badge status-rejected mb-2 d-block">
+                                            <i class="fas fa-exclamation-triangle mr-1"></i>Payment Failed
+                                        </span>
+                                    @else
+                                        <span class="status-badge status-pending mb-2 d-block">
+                                            <i class="fas fa-hourglass-half mr-1"></i>Payment Pending
                                         </span>
                                     @endif
 

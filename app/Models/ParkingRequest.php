@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\PaymentMethod;
+use App\Models\PaymentTransaction;
 
 class ParkingRequest extends Model
 {
@@ -23,6 +26,9 @@ class ParkingRequest extends Model
         'end_datetime',
         'status',
         'total_fare',
+        'payment_method_id',
+        'payment_status',
+        'completed_at',
     ];
 
     /**
@@ -34,6 +40,7 @@ class ParkingRequest extends Model
         'start_datetime' => 'datetime',
         'end_datetime' => 'datetime',
         'total_fare' => 'decimal:2',
+        'completed_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -52,6 +59,24 @@ class ParkingRequest extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the ratings for this parking request.
+     */
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'booking_id');
+    }
+
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
+
+    public function paymentTransactions(): HasMany
+    {
+        return $this->hasMany(PaymentTransaction::class);
     }
 
     /**
@@ -76,6 +101,19 @@ class ParkingRequest extends Model
     public function isRejected(): bool
     {
         return $this->status === 'rejected';
+    }
+
+    /**
+     * Check if the request is completed.
+     */
+    public function isCompleted(): bool
+    {
+        return $this->status === 'completed';
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payment_status === 'paid';
     }
 
     /**

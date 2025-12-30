@@ -7,12 +7,17 @@ use App\Models\ParkingAvailability;
 use App\Models\ParkingListing;
 use App\Models\ParkingPricing;
 use App\Models\ParkingRequest;
+use App\Models\PaymentMethod;
+use App\Models\PaymentTransaction;
 use App\Notifications\BookingAccepted;
 use App\Notifications\BookingRejected;
+use App\Notifications\BookingCompletedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ParkingController extends Controller
@@ -25,9 +30,30 @@ class ParkingController extends Controller
         $query = ParkingListing::where('status', 'active')
             ->with(['pricing', 'provider.user']);
 
-        // Filter by location
+        // Filter by location/address
         if ($request->filled('location')) {
-            $query->where('full_address', 'like', '%' . $request->location . '%');
+            $query->where(function($q) use ($request) {
+                $q->where('full_address', 'like', '%' . $request->location . '%')
+                  ->orWhere('city', 'like', '%' . $request->location . '%')
+                  ->orWhere('state', 'like', '%' . $request->location . '%');
+            });
+        }
+
+        // Filter by coordinates (nearby search)
+        if ($request->filled('latitude') && $request->filled('longitude')) {
+            $lat = $request->latitude;
+            $lng = $request->longitude;
+            $radius = $request->radius ?? 10; // Default 10km radius
+
+            // Haversine formula for distance calculation
+            $query->selectRaw("*, 
+                ( 6371 * acos( cos( radians(?) ) * 
+                cos( radians( latitude ) ) * 
+                cos( radians( longitude ) - radians(?) ) + 
+                sin( radians(?) ) * 
+                sin( radians( latitude ) ) ) ) AS distance", [$lat, $lng, $lat])
+                ->having('distance', '<', $radius)
+                ->orderBy('distance');
         }
 
         // Filter by car type (check if pricing exists for that car type)
@@ -35,6 +61,41 @@ class ParkingController extends Controller
             $query->whereHas('pricing', function($q) use ($request) {
                 $q->where('car_type', $request->car_type);
             });
+        }
+
+        // Filter by date and time availability
+        if ($request->filled('date') && $request->filled('start_time') && $request->filled('end_time')) {
+            $query->whereHas('availability', function($q) use ($request) {
+                $q->where('date', $request->date)
+                  ->where('start_time', '<=', $request->start_time)
+                  ->where('end_time', '>=', $request->end_time)
+                  ->where('status', 'available');
+            });
+        }
+
+        // Sort options
+        if ($request->filled('sort')) {
+            switch ($request->sort) {
+                case 'price_low':
+                    $query->join('parking_pricing', 'parking_listings.id', '=', 'parking_pricing.parking_id')
+                        ->orderBy('parking_pricing.hourly_rate', 'asc')
+                        ->select('parking_listings.*')
+                        ->distinct();
+                    break;
+                case 'price_high':
+                    $query->join('parking_pricing', 'parking_listings.id', '=', 'parking_pricing.parking_id')
+                        ->orderBy('parking_pricing.hourly_rate', 'desc')
+                        ->select('parking_listings.*')
+                        ->distinct();
+                    break;
+                case 'newest':
+                    $query->latest();
+                    break;
+                default:
+                    $query->latest();
+            }
+        } else if (!$request->filled('latitude')) {
+            $query->latest();
         }
 
         $parkingListings = $query->paginate(9);
@@ -130,7 +191,7 @@ class ParkingController extends Controller
             ]);
         }
 
-        return redirect()->route('parking.show', $parking)
+        return redirect()->route('parking.index')
             ->with('success', 'Parking listing created successfully!');
     }
 
@@ -229,7 +290,7 @@ class ParkingController extends Controller
             );
         }
 
-        return redirect()->route('parking.show', $parking)
+        return redirect()->route('parking.index')
             ->with('success', 'Parking listing updated successfully!');
     }
 
@@ -403,7 +464,11 @@ class ParkingController extends Controller
         // Send notification to customer
         $request->user->notify(new BookingAccepted($request));
 
-        return back()->with('success', 'Parking request accepted! Customer has been notified.');
+        // Calculate pending earnings for success message
+        $pendingEarnings = $provider->getPendingEarnings();
+        $earningsMessage = number_format($request->total_fare, 2);
+
+        return back()->with('success', "Parking request accepted! Customer has been notified. You will earn ৳{$earningsMessage} when this booking is completed.");
     }
 
     /**
@@ -428,5 +493,60 @@ class ParkingController extends Controller
         $request->user->notify(new BookingRejected($request));
 
         return back()->with('success', 'Parking request rejected. Customer has been notified.');
+    }
+
+    /**
+     * Mark a booking as completed and capture payment.
+     */
+    public function completeRequest(ParkingListing $parking, ParkingRequest $booking): RedirectResponse
+    {
+        $provider = Auth::user()->provider;
+        
+        if (!$provider || $parking->provider_id !== $provider->id || $booking->parking_id !== $parking->id) {
+            return back()->with('error', 'Unauthorized access.');
+        }
+
+        if (!in_array($booking->status, ['accepted', 'active'], true)) {
+            return back()->with('error', 'Only accepted or active bookings can be completed.');
+        }
+
+        $paymentMethod = $booking->user->defaultPaymentMethod()->first() ?? $booking->user->paymentMethods()->first();
+
+        if (!$paymentMethod) {
+            return back()->with('error', 'Customer has no payment method on file.');
+        }
+
+        try {
+            DB::transaction(function () use ($booking, $paymentMethod, $provider) {
+                $booking->update([
+                    'status' => 'completed',
+                    'payment_status' => 'paid',
+                    'payment_method_id' => $paymentMethod->id,
+                    'completed_at' => now(),
+                ]);
+
+                PaymentTransaction::create([
+                    'parking_request_id' => $booking->id,
+                    'user_id' => $booking->user_id,
+                    'provider_id' => $provider->id,
+                    'payment_method_id' => $paymentMethod->id,
+                    'amount' => $booking->total_fare ?? 0,
+                    'status' => 'captured',
+                    'reference' => (string) Str::uuid(),
+                    'processed_at' => now(),
+                    'notes' => 'Auto-captured on completion',
+                ]);
+            });
+
+            // Notify customer
+            $booking->user->notify(new BookingCompletedNotification($booking));
+
+            return back()->with('success', 'Booking marked completed and payment captured.');
+        } catch (\Throwable $e) {
+            report($e);
+            $booking->update(['payment_status' => 'failed']);
+
+            return back()->with('error', 'Payment could not be processed. Please try again.');
+        }
     }
 }

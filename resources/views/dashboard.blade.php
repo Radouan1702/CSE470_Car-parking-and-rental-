@@ -41,6 +41,45 @@
                     </div>
 
                     <div class="col-md-6 mb-4">
+                        <div class="card border-info h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-calendar-check fa-3x text-info mb-3"></i>
+                                <h4 class="card-title">My Bookings</h4>
+                                <p class="card-text text-muted">View and manage your reservations</p>
+                                <a href="{{ route('bookings.index') }}" class="btn btn-info mt-3">
+                                    View My Bookings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-warning h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                                <h4 class="card-title">My Ratings</h4>
+                                <p class="card-text text-muted">View and manage your ratings and reviews</p>
+                                <a href="{{ route('ratings.user-ratings', auth()->user()->id) }}" class="btn btn-warning mt-3">
+                                    View My Ratings
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <div class="card border-secondary h-100">
+                            <div class="card-body text-center">
+                                <i class="fas fa-credit-card fa-3x text-secondary mb-3"></i>
+                                <h4 class="card-title">Payment Methods</h4>
+                                <p class="card-text text-muted">Manage your saved payment methods</p>
+                                <a href="{{ route('payment-methods.index') }}" class="btn btn-secondary mt-3">
+                                    Manage Payment Methods
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
                         <div class="card border-success h-100">
                             <div class="card-body text-center">
                                 <i class="fas fa-user-plus fa-3x text-success mb-3"></i>

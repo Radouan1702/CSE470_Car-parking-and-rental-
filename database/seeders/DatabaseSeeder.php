@@ -20,5 +20,8 @@ class DatabaseSeeder extends Seeder
         
         // Seed users and providers
         $this->call(UserSeeder::class);
+
+        // Seed parking data
+        $this->call(ParkingSeeder::class);
     }
 }

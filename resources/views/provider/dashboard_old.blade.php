@@ -77,7 +77,7 @@
                                 <dl>
                                     <dt class="text-sm font-medium text-gray-500 truncate">Total Revenue</dt>
                                     <dd class="flex items-baseline">
-                                        <div class="text-2xl font-semibold text-gray-900">TK {{ number_format($stats['total_revenue'], 2) }}</div>
+                                        <div class="text-2xl font-semibold text-gray-900">${{ number_format($stats['total_revenue'], 2) }}</div>
                                     </dd>
                                 </dl>
                             </div>
@@ -98,7 +98,7 @@
                                 <dl>
                                     <dt class="text-sm font-medium text-gray-500 truncate">This Month</dt>
                                     <dd class="flex items-baseline">
-                                        <div class="text-2xl font-semibold text-gray-900">TK {{ number_format($stats['monthly_revenue'], 2) }}</div>
+                                        <div class="text-2xl font-semibold text-gray-900">${{ number_format($stats['monthly_revenue'], 2) }}</div>
                                     </dd>
                                 </dl>
                             </div>
@@ -180,7 +180,7 @@
                                             </div>
                                         </div>
                                         <div class="flex items-center space-x-2">
-                                            <span class="text-sm font-semibold text-gray-900">TK {{ number_format($request->total_fare, 2) }}</span>
+                                            <span class="text-sm font-semibold text-gray-900">${{ number_format($request->total_fare, 2) }}</span>
                                             @if($request->status === 'pending')
                                                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                                     Pending
@@ -248,7 +248,7 @@
                                             </div>
                                         </div>
                                         <div class="text-right">
-                                            <p class="text-sm font-semibold text-green-600">TK {{ number_format($revenue, 2) }}</p>
+                                            <p class="text-sm font-semibold text-green-600">${{ number_format($revenue, 2) }}</p>
                                             <a href="{{ route('parking.show', $listing) }}" class="text-xs text-indigo-600 hover:text-indigo-500">View →</a>
                                         </div>
                                     </div>
@@ -324,7 +324,7 @@
                                             </td>
                                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 @if($listing->pricing->count() > 0)
-                                                    TK {{ number_format($listing->pricing->min('hourly_rate'), 0) }} - TK {{ number_format($listing->pricing->max('hourly_rate'), 0) }}/hr
+                                                    ${{ number_format($listing->pricing->min('hourly_rate'), 0) }} - ${{ number_format($listing->pricing->max('hourly_rate'), 0) }}/hr
                                                 @else
                                                     -
                                                 @endif
@@ -418,7 +418,7 @@
                                     <div>
                                         <div class="flex justify-between mb-1">
                                             <span class="text-sm font-medium text-gray-700">{{ \Carbon\Carbon::parse($month->month)->format('M Y') }}</span>
-                                            <span class="text-sm font-medium text-gray-700">TK {{ number_format($month->revenue, 2) }}</span>
+                                            <span class="text-sm font-medium text-gray-700">${{ number_format($month->revenue, 2) }}</span>
                                         </div>
                                         <div class="w-full bg-gray-200 rounded-full h-2">
                                             @php
