@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreParkingListingRequest;
+use App\Models\Booking;
+use App\Models\Conversation;
 use App\Models\ParkingAvailability;
 use App\Models\ParkingListing;
 use App\Models\ParkingPricing;
 use App\Models\ParkingRequest;
+use App\Models\Notification as AppNotification;
 use App\Notifications\BookingAccepted;
 use App\Notifications\BookingRejected;
+use App\Services\GeocodingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,8 +26,22 @@ class ParkingController extends Controller
      */
     public function browse(Request $request): View
     {
-        $query = ParkingListing::where('status', 'active')
+        $query = ParkingListing::query()
             ->with(['pricing', 'provider.user']);
+
+        // Only show listings that are admin-approved and from approved providers
+        $query->where('approval_status', 'approved')
+            ->whereHas('provider', function ($q) {
+                $q->where('verification_status', 'approved');
+            });
+
+        // Filter by status (default active)
+        $status = $request->input('status', 'active');
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('status', $status);
+        } else {
+            $query->where('status', 'active');
+        }
 
         // Filter by location
         if ($request->filled('location')) {
@@ -37,9 +55,35 @@ class ParkingController extends Controller
             });
         }
 
-        $parkingListings = $query->paginate(9);
+        // Filter by availability window (Feature #2)
+        if ($request->filled('date') && $request->filled('start_time') && $request->filled('end_time')) {
+            $date = $request->input('date');
+            $startTime = $request->input('start_time');
+            $endTime = $request->input('end_time');
 
-        return view('parking.browse', compact('parkingListings'));
+            $query->whereHas('availability', function ($q) use ($date, $startTime, $endTime) {
+                $q->where('date', $date)
+                    ->where('start_time', '<=', $startTime)
+                    ->where('end_time', '>=', $endTime)
+                    ->where('is_available', true);
+            });
+        }
+
+        $parkingListings = $query->paginate(9)->withQueryString();
+
+        // Map payload (keep Blade simple to avoid parse errors)
+        $mapPoints = $parkingListings->getCollection()->map(function ($p) {
+            return [
+                'id' => $p->id,
+                'title' => $p->title,
+                'address' => $p->full_address,
+                'lat' => $p->latitude,
+                'lng' => $p->longitude,
+                'url' => url('/parking/' . $p->id),
+            ];
+        })->values();
+
+        return view('parking.browse', compact('parkingListings', 'mapPoints'));
     }
 
     /**
@@ -115,6 +159,15 @@ class ParkingController extends Controller
             'status' => $validated['status'],
         ]);
 
+        // Geocode for map display (Feature #1)
+        $geo = app(GeocodingService::class)->geocode($parking->full_address);
+        if ($geo) {
+            $parking->update([
+                'latitude' => $geo['lat'],
+                'longitude' => $geo['lng'],
+            ]);
+        }
+
         // Create pricing for each car type
         $carTypes = [
             'small' => $validated['price_small'],
@@ -130,8 +183,9 @@ class ParkingController extends Controller
             ]);
         }
 
-        return redirect()->route('parking.show', $parking)
-            ->with('success', 'Parking listing created successfully!');
+        // Important: provider must set availability slots before users can book.
+        return redirect()->route('parking.availability', $parking)
+            ->with('success', 'Parking listing created successfully! Now add availability slots so users can book.');
     }
 
     /**
@@ -210,6 +264,15 @@ class ParkingController extends Controller
             'status' => $validated['status'],
         ]);
 
+        // Re-geocode if address changed (Feature #1)
+        if ($parking->wasChanged('full_address')) {
+            $geo = app(GeocodingService::class)->geocode($parking->full_address);
+            $parking->update([
+                'latitude' => $geo['lat'] ?? null,
+                'longitude' => $geo['lng'] ?? null,
+            ]);
+        }
+
         // Update pricing
         $carTypes = [
             'small' => $validated['price_small'],
@@ -268,14 +331,13 @@ class ParkingController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        $availability = $parking->availability()
+        $availabilities = $parking->availability()
             ->where('date', '>=', now()->format('Y-m-d'))
             ->orderBy('date')
             ->orderBy('start_time')
-            ->get()
-            ->groupBy('date');
+            ->paginate(15);
 
-        return view('parking.availability', compact('parking', 'availability'));
+        return view('parking.availability', compact('parking', 'availabilities'));
     }
 
     /**
@@ -294,6 +356,7 @@ class ParkingController extends Controller
             'date' => 'required|date|after_or_equal:today',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
+            'is_available' => 'required|boolean',
         ]);
 
         // Check for overlapping slots
@@ -318,6 +381,7 @@ class ParkingController extends Controller
             'date' => $validated['date'],
             'start_time' => $validated['start_time'],
             'end_time' => $validated['end_time'],
+            'is_available' => (bool) $validated['is_available'],
         ]);
 
         return back()->with('success', 'Availability slot added successfully!');
@@ -400,8 +464,53 @@ class ParkingController extends Controller
 
         $request->accept();
 
+        // Create a confirmed Booking record (used by booking history / ratings / earnings)
+        $booking = Booking::firstOrCreate(
+            ['parking_request_id' => $request->id],
+            [
+                'parking_id' => $request->parking_id,
+                'user_id' => $request->user_id,
+                'check_in_date' => $request->start_datetime,
+                'check_out_date' => $request->end_datetime,
+                'total_fare' => $request->total_fare,
+                'booking_type' => 'hourly',
+            ]
+        );
+
+        // Create a conversation for user <-> provider logistics (Feature #14)
+        $providerUserId = $parking->provider?->user_id;
+        if ($providerUserId) {
+            Conversation::firstOrCreate(
+                ['booking_id' => $booking->id],
+                [
+                    'booking_id' => $booking->id,
+                    'user_one_id' => $request->user_id,
+                    'user_two_id' => $providerUserId,
+                ]
+            );
+        }
+
         // Send notification to customer
         $request->user->notify(new BookingAccepted($request));
+
+        // In-app notification (UI)
+        AppNotification::createNotification(
+            $request->user_id,
+            'booking_accepted',
+            'Parking request accepted',
+            "Your request for \"{$parking->title}\" was accepted.",
+            [
+                'icon' => 'fas fa-check-circle',
+                'color' => 'success',
+                'action_url' => route('booking-history.show', $booking),
+                'action_label' => 'View Booking',
+                'data' => [
+                    'parking_request_id' => $request->id,
+                    'booking_id' => $booking->id,
+                    'parking_id' => $parking->id,
+                ],
+            ]
+        );
 
         return back()->with('success', 'Parking request accepted! Customer has been notified.');
     }
@@ -426,6 +535,24 @@ class ParkingController extends Controller
 
         // Send notification to customer
         $request->user->notify(new BookingRejected($request));
+
+        // In-app notification (UI)
+        AppNotification::createNotification(
+            $request->user_id,
+            'booking_rejected',
+            'Parking request rejected',
+            "Your request for \"{$parking->title}\" was rejected.",
+            [
+                'icon' => 'fas fa-times-circle',
+                'color' => 'danger',
+                'action_url' => route('bookings.index'),
+                'action_label' => 'View Requests',
+                'data' => [
+                    'parking_request_id' => $request->id,
+                    'parking_id' => $parking->id,
+                ],
+            ]
+        );
 
         return back()->with('success', 'Parking request rejected. Customer has been notified.');
     }

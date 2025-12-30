@@ -47,6 +47,14 @@
                             </div>
                         @endif
 
+                        @if(isset($hasAnyAvailability) && !$hasAnyAvailability)
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                <strong>Not bookable yet:</strong> the provider hasn’t set any availability slots for this parking space.
+                                Please check back later.
+                            </div>
+                        @endif
+
                         <form method="POST" action="{{ route('bookings.store') }}">
                             @csrf
                             <input type="hidden" name="parking_id" value="{{ $parking->id }}">
@@ -78,7 +86,7 @@
                                                id="start_datetime" 
                                                name="start_datetime" 
                                                class="form-control @error('start_datetime') is-invalid @enderror" 
-                                               value="{{ old('start_datetime') }}"
+                                               value="{{ old('start_datetime', $defaultStart ?? '') }}"
                                                min="{{ now()->format('Y-m-d\TH:i') }}"
                                                required>
                                         @error('start_datetime')
@@ -95,7 +103,7 @@
                                                id="end_datetime" 
                                                name="end_datetime" 
                                                class="form-control @error('end_datetime') is-invalid @enderror" 
-                                               value="{{ old('end_datetime') }}"
+                                               value="{{ old('end_datetime', $defaultEnd ?? '') }}"
                                                min="{{ now()->format('Y-m-d\TH:i') }}"
                                                required>
                                         @error('end_datetime')
@@ -117,7 +125,7 @@
                                 <a href="{{ url('/parking/' . $parking->id) }}" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left mr-2"></i>Cancel
                                 </a>
-                                <button type="submit" class="btn btn-success">
+                                <button type="submit" class="btn btn-success" @if(isset($hasAnyAvailability) && !$hasAnyAvailability) disabled @endif>
                                     <i class="fas fa-check mr-2"></i>Submit Booking Request
                                 </button>
                             </div>

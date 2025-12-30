@@ -6,6 +6,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\ParkingListing;
 use App\Models\ParkingRequest;
 use App\Notifications\NewBookingRequest;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -36,7 +37,39 @@ class BookingController extends Controller
             abort(404, 'This parking space is not available.');
         }
 
-        return view('bookings.create', compact('parking'));
+        $parking->load(['pricing', 'availability']);
+
+        $hasAnyAvailability = $parking->availability()
+            ->where('date', '>=', now()->toDateString())
+            ->exists();
+
+        // Suggest the next bookable slot (>= 1 hour) to avoid immediate "not available" errors.
+        $defaultStart = null;
+        $defaultEnd = null;
+        if ($hasAnyAvailability) {
+            $slots = $parking->availability()
+                ->where('date', '>=', now()->toDateString())
+                ->orderBy('date')
+                ->orderBy('start_time')
+                ->limit(25)
+                ->get();
+
+            foreach ($slots as $slot) {
+                $start = Carbon::parse($slot->date->format('Y-m-d') . ' ' . $slot->start_time);
+                $end = Carbon::parse($slot->date->format('Y-m-d') . ' ' . $slot->end_time);
+                if ($end->diffInMinutes($start) >= 60) {
+                    $defaultStart = $start->format('Y-m-d\TH:i');
+                    $suggestedEnd = $start->copy()->addHour();
+                    if ($suggestedEnd->gt($end)) {
+                        $suggestedEnd = $end;
+                    }
+                    $defaultEnd = $suggestedEnd->format('Y-m-d\TH:i');
+                    break;
+                }
+            }
+        }
+
+        return view('bookings.create', compact('parking', 'hasAnyAvailability', 'defaultStart', 'defaultEnd'));
     }
 
     /**

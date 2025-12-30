@@ -68,11 +68,21 @@ class DashboardController extends Controller
             ->get();
 
         // Get monthly revenue chart data (last 6 months)
-        $monthlyRevenue = ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
+        $monthlyQuery = ParkingRequest::whereIn('parking_id', $parkingListings->pluck('id'))
             ->where('status', 'accepted')
-            ->where('created_at', '>=', now()->subMonths(6))
+            ->where('created_at', '>=', now()->subMonths(6));
+
+        // Use DB-specific date formatting: SQLite uses strftime, MySQL uses DATE_FORMAT
+        $driver = DB::connection()->getDriverName();
+        if ($driver === 'sqlite') {
+            $dateExpr = "strftime('%Y-%m', created_at)";
+        } else {
+            $dateExpr = "DATE_FORMAT(created_at, '%Y-%m')";
+        }
+
+        $monthlyRevenue = $monthlyQuery
             ->select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw($dateExpr . ' as month'),
                 DB::raw('SUM(total_fare) as revenue'),
                 DB::raw('COUNT(*) as bookings')
             )

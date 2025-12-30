@@ -24,7 +24,7 @@
                 <div class="col-md-12">
                     <form action="{{ url('/parking/browse') }}" method="GET" class="bg-white p-4 rounded">
                         <div class="row">
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-6 mb-3">
                                 <label>Location</label>
                                 <input type="text" name="location" class="form-control" placeholder="Search by location" value="{{ request('location') }}">
                             </div>
@@ -40,16 +40,44 @@
                             <div class="col-md-3 mb-3">
                                 <label>Status</label>
                                 <select name="status" class="form-control">
-                                    <option value="">Any</option>
-                                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="active" {{ request('status', 'active') == 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
                                 </select>
                             </div>
-                            <div class="col-md-2 mb-3">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label>Date</label>
+                                <input type="date" name="date" class="form-control" value="{{ request('date') }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>From</label>
+                                <input type="time" name="start_time" class="form-control" value="{{ request('start_time') }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label>To</label>
+                                <input type="time" name="end_time" class="form-control" value="{{ request('end_time') }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
                                 <label>&nbsp;</label>
                                 <button type="submit" class="btn btn-primary w-100">Search</button>
                             </div>
                         </div>
                     </form>
+                </div>
+            </div>
+
+            <!-- Map (Feature #1: Interactive map browsing) -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="bg-white p-3 rounded">
+                        <h5 class="mb-3">Map View</h5>
+                        <div id="parking-map" style="height: 380px; width: 100%;"></div>
+                        <small class="text-muted d-block mt-2">
+                            Pins appear for listings with saved coordinates (auto-geocoded from address on create/update).
+                        </small>
+                    </div>
                 </div>
             </div>
 
@@ -72,7 +100,7 @@
                                 <p class="d-flex mb-0 d-block">
                                     <a href="{{ url('/parking/' . $parking->id) }}" class="btn btn-primary py-2 mr-1">View Details</a>
                                     @auth
-                                        <a href="{{ url('/parking/' . $parking->id . '/request') }}" class="btn btn-secondary py-2 ml-1">Book Now</a>
+                                        <a href="{{ route('bookings.create', $parking->id) }}" class="btn btn-secondary py-2 ml-1">Book Now</a>
                                     @else
                                         <a href="{{ route('login') }}" class="btn btn-secondary py-2 ml-1">Login to Book</a>
                                     @endauth
@@ -123,4 +151,30 @@
             box-shadow: 0 0 0 0.2rem rgba(1, 210, 142, 0.25);
         }
     </style>
+
+    <!-- Leaflet (no API key required) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+      (function () {
+        const el = document.getElementById('parking-map');
+        if (!el || typeof L === 'undefined') return;
+
+        const items = @json($mapPoints);
+
+        const points = items.filter(p => p.lat && p.lng);
+        const center = points.length ? [points[0].lat, points[0].lng] : [23.8103, 90.4125]; // Dhaka fallback
+
+        const map = L.map('parking-map').setView(center, points.length ? 12 : 6);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        points.forEach(p => {
+          const marker = L.marker([p.lat, p.lng]).addTo(map);
+          marker.bindPopup(`<strong>${p.title}</strong><br>${p.address}<br><a href="${p.url}">View</a>`);
+        });
+      })();
+    </script>
 @endsection

@@ -27,6 +27,7 @@ class ParkingAvailability extends Model
         'date',
         'start_time',
         'end_time',
+        'is_available',
     ];
 
     /**
@@ -36,6 +37,7 @@ class ParkingAvailability extends Model
      */
     protected $casts = [
         'date' => 'date',
+        'is_available' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

@@ -118,8 +118,8 @@
                                         @foreach($availabilities as $availability)
                                             <tr>
                                                 <td>{{ $availability->date->format('M d, Y') }}</td>
-                                                <td>{{ $availability->start_time->format('g:i A') }}</td>
-                                                <td>{{ $availability->end_time->format('g:i A') }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($availability->date->format('Y-m-d') . ' ' . $availability->start_time)->format('g:i A') }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($availability->date->format('Y-m-d') . ' ' . $availability->end_time)->format('g:i A') }}</td>
                                                 <td>
                                                     <span class="badge {{ $availability->is_available ? 'badge-success' : 'badge-secondary' }}">
                                                         {{ $availability->is_available ? 'Available' : 'Blocked' }}

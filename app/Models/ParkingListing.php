@@ -23,6 +23,9 @@ class ParkingListing extends Model
         'full_address',
         'photo_path',
         'status',
+        'approval_status',
+        'approval_notes',
+        'complaint_count',
     ];
 
     /**
@@ -68,11 +71,57 @@ class ParkingListing extends Model
     }
 
     /**
+     * Get disputes related to this listing.
+     */
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(Dispute::class, 'parking_request_id');
+    }
+
+    /**
      * Check if the parking is active.
      */
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    /**
+     * Check if approved.
+     */
+    public function isApproved(): bool
+    {
+        return $this->approval_status === 'approved';
+    }
+
+    /**
+     * Approve the listing.
+     */
+    public function approve(?string $notes = null): void
+    {
+        $this->update([
+            'approval_status' => 'approved',
+            'approval_notes' => $notes,
+        ]);
+    }
+
+    /**
+     * Reject the listing.
+     */
+    public function reject(string $notes): void
+    {
+        $this->update([
+            'approval_status' => 'rejected',
+            'approval_notes' => $notes,
+        ]);
+    }
+
+    /**
+     * Increment complaint count.
+     */
+    public function incrementComplaintCount(): void
+    {
+        $this->increment('complaint_count');
     }
 
     /**
@@ -97,6 +146,7 @@ class ParkingListing extends Model
             ->where('date', $date)
             ->where('start_time', '<=', $start)
             ->where('end_time', '>=', $end)
+            ->where('is_available', true)
             ->exists();
     }
 }

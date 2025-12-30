@@ -3,6 +3,25 @@
 ## 🚀 Quick Start
 
 ### 1. Database Setup
+
+#### XAMPP MySQL (Windows) Setup
+- Start **Apache** and **MySQL** from the XAMPP Control Panel
+- Open phpMyAdmin: `http://localhost/phpmyadmin`
+- Create a database (example): `carpr`
+
+Update your `.env` with these typical XAMPP defaults:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=carpr
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+If you changed the port in XAMPP, update `DB_PORT` accordingly.
+
 ```bash
 # Run migrations and seed roles
 php artisan migrate:fresh --seed

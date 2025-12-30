@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css?family=Poppins:200,300,400,500,600,700,800&display=swap" rel="stylesheet">
 
     <!-- Styles -->
+    <!-- Icons (Font Awesome 5 for `fas fa-*` classes used across CarPR menus/pages) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
     <link rel="stylesheet" href="{{ asset('carbook/css/open-iconic-bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('carbook/css/animate.css') }}">
     <link rel="stylesheet" href="{{ asset('carbook/css/owl.carousel.min.css') }}">
@@ -43,8 +46,15 @@
                     <li class="nav-item {{ request()->is('parking*') ? 'active' : '' }}">
                         <a href="{{ route('parking.browse') }}" class="nav-link">Parking</a>
                     </li>
+                    @auth
+                        @if(Auth::user()->isProvider())
+                            <li class="nav-item {{ request()->is('vehicle/create') ? 'active' : '' }}">
+                                <a href="{{ route('vehicle.create') }}" class="nav-link">Add Vehicle</a>
+                            </li>
+                        @endif
+                    @endauth
                     <li class="nav-item {{ request()->is('rentals*') ? 'active' : '' }}">
-                        <a href="#" class="nav-link">Car Rentals</a>
+                        <a href="{{ route('rentals.browse') }}" class="nav-link">Car Rentals</a>
                     </li>
                     @guest
                         <li class="nav-item">
@@ -158,6 +168,8 @@
     </div>
 
     <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <script src="{{ asset('carbook/js/jquery.min.js') }}"></script>
     <script src="{{ asset('carbook/js/jquery-migrate-3.0.1.min.js') }}"></script>
     <script src="{{ asset('carbook/js/popper.min.js') }}"></script>
@@ -174,6 +186,7 @@
     <script src="{{ asset('carbook/js/scrollax.min.js') }}"></script>
     <script src="{{ asset('carbook/js/main.js') }}"></script>
     
+
     @stack('scripts')
 </body>
 </html>

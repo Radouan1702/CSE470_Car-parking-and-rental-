@@ -92,6 +92,66 @@ class StoreBookingRequest extends FormRequest
                         'Minimum booking duration is 1 hour.'
                     );
                 }
+
+                // Keep bookings within a single day to match provider availability slots (date + start/end time).
+                if ($start->toDateString() !== $end->toDateString()) {
+                    $validator->errors()->add(
+                        'end_datetime',
+                        'Bookings must start and end on the same date.'
+                    );
+                    return;
+                }
+
+                // Validate provider availability for the requested time window (Feature #4 + #6).
+                if ($this->parking_id) {
+                    $parking = \App\Models\ParkingListing::find($this->parking_id);
+                    if ($parking) {
+                        // If provider hasn't configured any availability at all, give a clear message.
+                        if (!$parking->availability()->exists()) {
+                            $validator->errors()->add(
+                                'start_datetime',
+                                'This parking spot is not bookable yet because the provider has not set availability.'
+                            );
+                            return;
+                        }
+
+                        $date = $start->toDateString();
+                        $startTime = $start->format('H:i');
+                        $endTime = $end->format('H:i');
+
+                        $hasAvailability = $parking->availability()
+                            ->where('date', $date)
+                            ->where('start_time', '<=', $startTime)
+                            ->where('end_time', '>=', $endTime)
+                            ->where('is_available', true)
+                            ->exists();
+
+                        if (!$hasAvailability) {
+                            $validator->errors()->add(
+                                'start_datetime',
+                                'This parking spot is not available for the selected date/time.'
+                            );
+                        }
+
+                        // Prevent double-booking on confirmed bookings
+                        $overlap = \App\Models\Booking::where('parking_id', $parking->id)
+                            ->where(function ($q) use ($start, $end) {
+                                $q->where('check_in_date', '<', $end)
+                                  ->where('check_out_date', '>', $start);
+                            })
+                            ->where(function ($q) {
+                                $q->whereNull('is_cancelled')->orWhere('is_cancelled', false);
+                            })
+                            ->exists();
+
+                        if ($overlap) {
+                            $validator->errors()->add(
+                                'start_datetime',
+                                'This time slot is already booked.'
+                            );
+                        }
+                    }
+                }
             }
         });
     }
